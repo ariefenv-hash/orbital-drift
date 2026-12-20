@@ -782,7 +782,9 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                 {Meta.LORE_CHRONICLES.map((ch: any, idx: number) => {
                   const locked = (idx === 3 && !hasSecretLore) || (idx === 4 && (snapshot.clearedVol1 ?? 0) < 6 && !snapshot.endlessUnlocked);
                   return (
-                    <AospCard key={ch.id} variant={idx === 0 ? 'tonal' : 'filled'} className="p-4">
+                    <AospCard key={ch.id} variant={idx === 0 ? 'tonal' : 'filled'} className="p-4"
+                      data-cine-anim="true" data-cine-lore={ch.id} data-cine-locked={locked ? 'true' : 'false'}
+                      style={{ ['--cine-lore' as any]: String(idx) }}>
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-[15px] font-semibold">{ch.title}</div>
                         <span className="font-mono-code text-[11px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>

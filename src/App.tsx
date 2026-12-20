@@ -4,6 +4,7 @@ import { HudOverlay } from './components/HudOverlay';
 import { GameModals } from './components/GameModals';
 import { SettingsModal } from './components/SettingsModal';
 import { InterludeOverlay } from './components/InterludeOverlay';
+import { CinematicLayer } from './components/CinematicLayer';
 
 function readUiSnapshot() {
   const FW = (window as any).FW;
@@ -104,6 +105,7 @@ export default function App() {
 
       <HudOverlay snapshot={snapshot} />
       <InterludeOverlay snapshot={snapshot} />
+      <CinematicLayer snapshot={snapshot} />
       <GameModals snapshot={snapshot} />
       <SettingsModal
         open={snapshot.modal === 'settings'}

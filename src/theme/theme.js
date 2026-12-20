@@ -268,6 +268,8 @@
       if (s) Object.assign(T.state, s);
     } catch (e) {}
     if (T.state.ripple === undefined) T.state.ripple = true;
+    if (T.state.cinematic === undefined) T.state.cinematic = true;
+    if (FW.Cinematic && FW.Cinematic.syncBody) FW.Cinematic.syncBody();
   }
 
   T.set = function (patch, rerender) {
@@ -278,6 +280,8 @@
     build();
     if (rerender && FW.UI) FW.UI.renderOverlay(FW.Game);
     if (T.state.uiSound !== false && FW.Audio && FW.Audio.play) FW.Audio.play('ui');
+    if (FW.Cinematic && FW.Cinematic.syncBody) FW.Cinematic.syncBody();
+    try { window.dispatchEvent(new Event('fw:theme')); } catch (e) {}
     return T.tokens;
   };
   T.rotateHue = deg => T.set({ hueShift: HCT.sanitizeDegreesDouble(T.state.hueShift + deg) }, true);

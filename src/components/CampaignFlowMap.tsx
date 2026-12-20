@@ -143,7 +143,7 @@ export const CampaignFlowMap: React.FC<CampaignFlowMapProps> = ({ snapshot }) =>
                   ? `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`
                   : `M ${x1} ${y1} L ${x2} ${y2}`;
                 return (
-                  <g key={ed.id}>
+                  <g key={ed.id} data-cine-anim="true" data-cine-edge={ed.id}>
                     <path
                       d={d}
                       fill="none"
@@ -179,6 +179,7 @@ export const CampaignFlowMap: React.FC<CampaignFlowMapProps> = ({ snapshot }) =>
                     transform={`translate(${nd.x}, ${nd.y})`}
                     onClick={() => setSelectedId(nd.id)}
                     className="cursor-pointer"
+                    data-cine-anim="true" data-cine-node={nd.id} data-cine-cleared={isCleared ? 'true' : 'false'}
                   >
                     <rect
                       width={W}

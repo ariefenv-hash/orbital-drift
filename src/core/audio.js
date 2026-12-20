@@ -13,33 +13,52 @@
   // P3 BGM Layer state (independent from MAX_VOICES)
   let bgmGain = null;
   let bgmSource = null;
+  let bgmSourceGain = null;
   let activeTrackId = null;
   let pendingTrackId = 'bgm_hub';
   let bgmState = 'idle'; // 'idle' | 'loading' | 'playing' | 'fallback' | 'paused'
   let visListenerBound = false;
   const bgmCache = new Map(); // id -> AudioBuffer | null (null = missing/unreadable)
 
-  function stopBgmSource() {
-    if (bgmSource) {
-      try { bgmSource.onended = null; bgmSource.stop(); } catch (e) {}
-      try { bgmSource.disconnect(); } catch (e) {}
-      bgmSource = null;
-    }
+  function stopBgmSource(fade) {
+    if (!bgmSource) return;
+    const src = bgmSource;
+    const g = bgmSourceGain;
+    bgmSource = null;
+    bgmSourceGain = null;
+    const kill = () => {
+      try { src.onended = null; src.stop(); } catch (e) {}
+      try { src.disconnect(); } catch (e) {}
+      try { if (g) g.disconnect(); } catch (e) {}
+    };
+    if (fade && ctx && g) {
+      const t = ctx.currentTime;
+      try {
+        g.gain.cancelScheduledValues(t);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), t);
+        g.gain.linearRampToValueAtTime(0.0001, t + 0.28);
+      } catch (e) {}
+      setTimeout(kill, 320);
+    } else kill();
   }
 
   function startBgmBuffer(buf, trackId) {
     if (!ctx || !bgmGain || !buf) return;
-    stopBgmSource();
+    stopBgmSource(true);
     const src = ctx.createBufferSource();
     src.buffer = buf;
     src.loop = true;
     const now = ctx.currentTime;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(1, now + 0.65);
     bgmGain.gain.cancelScheduledValues(now);
-    bgmGain.gain.setValueAtTime(0.0001, now);
-    bgmGain.gain.linearRampToValueAtTime(0.55, now + 0.65);
-    src.connect(bgmGain);
+    bgmGain.gain.setValueAtTime(0.55, now);
+    src.connect(g);
+    g.connect(bgmGain);
     src.start(now);
     bgmSource = src;
+    bgmSourceGain = g;
     activeTrackId = trackId;
     bgmState = (typeof document !== 'undefined' && document.hidden) ? 'paused' : 'playing';
   }

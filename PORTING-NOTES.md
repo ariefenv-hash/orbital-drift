@@ -550,3 +550,18 @@ A17 patch + 34px PlatLogo）。现改为：
    - **体式卡池与敌影**：新增 12 首卷二体式诗律（含 `yuefu / sao / xiaoling / taoshu / fu / huiwen / dingzhen / jiju / cangtou / gatha / polyglot / log` 全实装分支）、2 触发器（`wander` / `lingering`）、1 分支（`if_still_nurture`）、2 成语（`idiom_slow_stream` / `idiom_review_old`）、2 敌影（`拾光体 collector` / `镜澜卫 mirror_guard`）、卷二断简索引与 2 条长契、`lore_6` 编年，并将 `applyLegacyExemption` 严格限定为卷一 6 章。
 4. **双轨配乐离线渲染与 UI 同步**：编写 `scripts/render-vol2-bgm.py`，借 Bookworm `fluidsynth 2.3.1-2` + MIT `FluidR3Mono_GM.sf3` 渲染并压制 `bgm_vol2_astrolabe.ogg`（582.4 KB）与 `bgm_vol2_quies.ogg`（556.1 KB）；更新 `ui.js: syncBgmScene()`、`audio.js: syncScene()` 与 `HudOverlay / GameModals / HubModals / CampaignFlowMap / NavShell / SettingsModal` / `docs/`。**本轮已完成推送，由 `deploy-pages.yml` 自动构建并发布 `gh-pages`。**
 
+
+
+---
+
+## 第 20 轮 · 主线过程动画（只加时序，不改情节）
+
+**边界**：`config.js` 章节 / verse / comm / clueReward、`INTERLUDES`、`SETTLEMENT_STELES`、`meta.js` 编年、对白 lines、解锁条件与全部数值**逐字零改动**；本轮只在「状态已变、呈现是硬切」的位置补时序层。逐文件中文行比对：16 个相关文件删除 0 行，新增仅 CSS 注释与设置页开关说明。
+
+**总线**：新增 `src/theme/cinematic.js`（`FW.Cinematic`）——默认常驻开关 `Theme.state.cinematic`（落 `frostwaste.theme.v1`）、过场发布/订阅、`motionScale` 时长倍率、`body.reduced` 联动；`theme.js` 的 `load()/set()` 与启动多时序钩子同步 `cine-off` 归位类。
+
+**连点两次跳过**：全局 `pointerdown` 捕获，320ms / 28px 内的第二次点击触发 `skip()` —— 清空当前过场、给 body 加 `cine-skipping` 420ms、抑制后续 1400ms；所有新增分层动画带 `data-cine-anim`，在 `cine-off` / `cine-skipping` / `reduced` 三种状态下统一归位到终态（装饰性环与扫光归为不可见）。单击不跳过。
+
+**接入点**：`CinematicLayer` 观察 `hud.stageTitle` / `interlude.stamp` / `nodeTransition` / `modal` 派生 gate / phase / residue / shatter / node / settle 六种 cue，标题牌文案全部取自 `CFG.STAGES` 与既有幕间短刻；`InterludeOverlay` 补入场、强调色扫过与离场；`GameModals` 对白逐行 + 选项末落定、航段交接分层、结算碑铭分层与 `clueReward` 残句逐字补全（字符串未改，仅拆字符呈现）；`CampaignFlowMap` 通关节点点亮与 edges 航行；`HubModals` 编年六卷显影；`audio.js` 换轨由硬停改为 280ms 交叉淡出。
+
+**设置**：「外观与动效 → 主线过程动画」`AospSwitch` 一项，默认开；关闭或跳过只影响时序，不改变任何流程、判定、文案与可操作性（过场层 `pointer-events:none`）。

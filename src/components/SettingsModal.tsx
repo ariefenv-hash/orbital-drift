@@ -592,6 +592,22 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose }) =
             </div>
 
             <div className="flex items-center justify-between py-1">
+              <div>
+                <div className="text-[13px] font-medium">主线过程动画</div>
+                <div className="text-[11px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                  章节过场 / 航段交接 / 幕间刻诗 / 碑铭分层；播放中连点两次可跳过
+                </div>
+              </div>
+              <AospSwitch
+                checked={theme.cinematic}
+                onChange={(v) => {
+                  Theme.set({ cinematic: v });
+                  UI?.toast?.(v ? '主线过程动画已启用 · 连点两次可跳过' : '主线过程动画已关闭', 'ok');
+                }}
+              />
+            </div>
+
+            <div className="flex items-center justify-between py-1">
               <span className="text-[13px]">WebGL2 RippleShader 粒子波纹</span>
               <AospSwitch
                 checked={theme.ripple}

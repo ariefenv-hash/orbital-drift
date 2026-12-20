@@ -9,6 +9,7 @@ import './theme/styles.js';
 import './theme/dynamic-color.js';
 import './theme/monet-bridge.js';
 import './theme/motion.js';
+import './theme/cinematic.js';
 import './theme/ripple.js';
 import './theme/fonts.js';
 import './theme/theme.js';

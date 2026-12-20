@@ -79,12 +79,13 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
         <div className="flex flex-col gap-3 py-1">
           <AospCard variant="filled" className="p-4 flex flex-col gap-2 text-[13px] leading-relaxed">
             {(dialogue.lines || []).map((ln: string, i: number) => (
-              <p key={i} style={{ color: i === 0 ? 'var(--md-sys-color-on-surface)' : 'var(--md-sys-color-on-surface-variant)' }}>
+              <p key={i} data-cine-anim="true" data-cine-line={String(i)}
+                style={{ color: i === 0 ? 'var(--md-sys-color-on-surface)' : 'var(--md-sys-color-on-surface-variant)', ['--cine-line' as any]: String(i) }}>
                 {ln}
               </p>
             ))}
           </AospCard>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2" data-cine-anim="true" data-cine-choices="true">
             {(dialogue.choices || [{ label: '继续执行航程' }]).map((ch: any, idx: number) => (
               <AospButton
                 key={idx}
@@ -117,14 +118,14 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
         subtitle={`${nodeTransition.chapterTitle} · ${isVol2Transit ? '慢旅停泊随心 · 律框与体式全程继承' : '章内全部航律框、扩容与词条全程继承'}`}
       >
         <div className="flex flex-col gap-3.5 py-1">
-          <AospCard variant="tonal" className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <AospCard variant="tonal" className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]" data-cine-anim="true" data-cine-step="1">
             <span>{isVol2Transit ? '停泊补给与修整已入账：' : '过境整备补给已到账：'}</span>
             <span className="font-mono-code font-semibold tabular-nums" style={{ color: 'var(--md-sys-color-tertiary)' }}>
               +{nodeTransition.bonusCrystals} 星尘 · +{nodeTransition.healAmt} 耐久 · +15 护盾
             </span>
           </AospCard>
 
-          <AospCard variant="filled" className="p-4 flex flex-col gap-1.5">
+          <AospCard variant="filled" className="p-4 flex flex-col gap-1.5" data-cine-anim="true" data-cine-step="2">
             <div className="font-mono-code text-[11px]" style={{ color: 'var(--md-sys-color-primary)' }}>
               {isVol2Transit ? `下一折 (${nodeTransition.progress})` : `下一航段 (${nodeTransition.progress})`}
             </div>
@@ -134,7 +135,7 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
             </div>
           </AospCard>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2.5" data-cine-anim="true" data-cine-step="3">
             <AospButton
               variant="tonal"
               size="md"
@@ -272,10 +273,11 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
           <div
             className="text-[11px] font-insignia tracking-[0.18em]"
             style={{ color: steleColor }}
+            data-cine-anim="true" data-cine-step="1"
           >
             {stele.latin} · {stele.title}
           </div>
-          <h1 className="font-stele fv-settle text-[30px] sm:text-[34px] font-bold mt-1">
+          <h1 className="font-stele fv-settle text-[30px] sm:text-[34px] font-bold mt-1" data-cine-anim="true" data-cine-step="2">
             {victory && stageDef ? `${stageDef.title} 通关` : `总分 ${score}`}
           </h1>
 
@@ -283,6 +285,7 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
           <AospCard
             variant="filled"
             className="w-full p-3.5 mt-2.5 text-center"
+            data-cine-anim="true" data-cine-step="3"
             style={{
               border: `1px solid color-mix(in srgb, ${steleColor} 45%, transparent)`,
             }}
@@ -325,8 +328,10 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
               <div className="font-insignia text-[11px]" style={{ color: 'var(--md-sys-color-primary)' }}>
                 {stageDef.clueReward.freq} · 航图诗碑破译
               </div>
-              <div className="font-display text-[15px] font-bold mt-1">
-                {stageDef.clueReward.verse}
+              <div className="font-display text-[15px] font-bold mt-1 cine-verse-reveal" data-cine-anim="true" data-cine-step="4">
+                {[...stageDef.clueReward.verse].map((ch: string, i: number) => (
+                  <span key={i} data-cine-char={String(i)} style={{ ['--cine-char' as any]: String(i) }}>{ch}</span>
+                ))}
               </div>
               <div className="font-archive text-[11px] mt-1" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
                 {stageDef.clueReward.note}
