@@ -196,7 +196,7 @@
 
     const prevPhase = resolvePhase(game);
     const heatMul = (game.stageMod && game.stageMod.slowHeatMul) ? game.stageMod.slowHeatMul : 1;
-    game.elemHeat = Math.min(100, (game.elemHeat || 0) + (opt.phaseBoost ? 9 : 6) * heatMul);
+    game.elemHeat = Math.min(100, (game.elemHeat || 0) + (opt.phaseBoost ? 13 : 9) * heatMul);
     const nextPhase = resolvePhase(game);
     if (prevPhase && nextPhase && prevPhase.id !== nextPhase.id) {
       if (FW.UI && FW.UI.pushInterlude) {
@@ -244,7 +244,7 @@
       e.elem = null;
       e.elemPol = null;
       e.elemT = 0;
-      e.reactCd = 0.38;
+      e.reactCd = 0.24;
       e.inertT = opt.inertBreaker ? 0 : (IS.inertDuration || 1.1);
       for (const f of game.frames || []) {
         if (f.cache && f.cache.ready && f.cache.cond.kind === 'clock') {
@@ -264,7 +264,7 @@
       e.elem = null;
       e.elemPol = null;
       e.elemT = 0;
-      e.reactCd = 0.38;
+      e.reactCd = 0.24;
       e.inertT = opt.inertBreaker ? 0 : (IS.inertDuration || 1.1) * 0.65;
       if (e.adaptElem) {
         e.adaptElem = null;
@@ -392,7 +392,7 @@
 
     e.elem = elementId;
     e.elemPol = pol;
-    e.elemT = 4.5;
+    e.elemT = 6.5;
   }
 
   function bullet(game, x, y, dx, dy, speed, dmg, opt) {
@@ -453,6 +453,14 @@
         game.bilingualCritCount = (game.bilingualCritCount || 0) + 1;
         if (game.bilingualCritCount % 5 === 0) game.crystals = (game.crystals || 0) + 1;
       }
+    }
+    /* 星核单次受击上限：高词条爆发不得一发击穿，必须经历多次有效命中 */
+    if (e.boss && CFG.BALANCE.bossHitCapRatio > 0) {
+      const cap = Math.max(24, Math.min(
+        e.hpMax * CFG.BALANCE.bossHitCapRatio,
+        CFG.BALANCE.bossHitCapAbs || 90
+      ));
+      if (finalDmg > cap) finalDmg = cap;
     }
     e.hp -= finalDmg;
     e.hitFlash = 0.20;
@@ -917,7 +925,7 @@
     }
 
     const coolMul = (stMod.slowHeatMul || 1);
-    game.elemHeat = Math.max(0, (game.elemHeat || 0) - dt * 5.5 * coolMul);
+    game.elemHeat = Math.max(0, (game.elemHeat || 0) - dt * 2.6 * coolMul);
 
     /* ---- 敌人 AI ---- */
     for (const e of game.enemies) {
@@ -1432,7 +1440,7 @@
       if (elDef) {
         ctx.strokeStyle = A(elDef.color, 0.82);
         ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(0, 0, r * 1.62, 0, TAU * Math.min(1, (e.elemT || 1) / 4.5)); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, r * 1.62, 0, TAU * Math.min(1, (e.elemT || 1) / 6.5)); ctx.stroke();
       }
     }
 

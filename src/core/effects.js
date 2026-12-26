@@ -1054,6 +1054,25 @@
     void f;
   }
 
+  /**
+   * 单框双元素自反应：data.js 的 attrSummary 早已宣称「每次连续命中将直接激荡反应」，
+   * 此前只有段间元素轮换、没有把第二种元素补到同一目标上，导致 10 种反应、5 类余波、
+   * 惰性与湮灭在对局里几乎不触发。此处只补落地，不新增任何设定或文案。
+   */
+  function applySelfReaction(game, f, P, elems, pol) {
+    if (!elems || elems.length < 2) return;
+    const Ent = FW.Ent;
+    const p = game.player;
+    const t = Ent.nearestEnemy(game, p.x, p.y);
+    if (!t || t.dead || (t.reactCd || 0) > 0) return;
+    const other = t.elem && t.elem !== elems[0] ? elems[0] : elems[1];
+    if (!other || (t.elem && t.elem === other)) return;
+    Ent.applyElement(game, t, other, Math.max(8, P * 0.30), {
+      color: CFG.element(other)?.color, polarity: pol,
+      inertBreaker: !!(f.cache && f.cache.modifiers && f.cache.modifiers.inertBreaker),
+    });
+  }
+
   function exec(game, f, segIdx, totalSegs) {
     const Ent = FW.Ent;
     const c = f.cache, p = game.player;
@@ -1271,6 +1290,8 @@
         else nxt.tally += 1;
       }
     }
+    if (isLast && runPrimary) applySelfReaction(game, f, P, elems, primaryPol);
+
     if (c.readMode === 'embed' && isLast && c.formInfo && c.formInfo.borrowedVerses && c.formInfo.borrowedVerses.length) {
       const bId = c.formInfo.borrowedVerses[(f.fires || 0) % c.formInfo.borrowedVerses.length];
       const bDef = CFG.effect(bId);

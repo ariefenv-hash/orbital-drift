@@ -39,6 +39,11 @@
       if (opt.isVerse !== undefined) pool = pool.filter(e => !!e.isVerse === !!opt.isVerse);
       if (opt.element) pool = pool.filter(e => e.element === opt.element);
       if (!pool.length) pool = CFG.EFFECTS;
+      /* 无显式约束时偏向带体式的诗律令：让 sao/mosaic/bi/chain 等读法真正进入对局 */
+      if (opt.isVerse === undefined && !opt.element && rng.next() < 0.70) {
+        const formed = pool.filter(e => e.isVerse && e.form);
+        if (formed.length) pool = formed;
+      }
       return makePart('effect', rng.pick(pool).id, tier);
     }
     return makePart('count', 'count', tier, rng.pick(CFG.COUNT_BASES));
@@ -276,6 +281,46 @@
       modPowerMul *= 1.12;
     }
 
+    /* 语法耦合度：条件/主效果/逻辑门/元素算子须彼此呼应，乱点堆料不再等效于成句。
+       只影响效度倍率，不新增或改动任何部件、文案与解锁条件。 */
+    const A2 = CFG.QUALITY;
+    const condDef = CFG.cond(c.id);
+    const clockFriendly = !!(ed.ratio || ed.healRatio || ed.healGain || ed.shield ||
+      (readMode && readMode !== 'normal'));
+    const eventFriendly = !!(ed.shots || ed.id === 'chain' || ed.ratio || ed.pierce);
+    const condEffectCoupled = condDef.kind === 'clock' ? clockFriendly : eventFriendly;
+    /* 算子须直接呼应触发条件（nearSpeedup↔near、reactAccel↔react、ramp↔多段…） */
+    const modCondCoupled = modDefs.some(m => {
+      const d = m.def;
+      return (d.nearSpeedup && condDef.event === 'near')
+        || (d.reactAccel && condDef.event === 'react')
+        || (d.rampPerSeg && (n.n || 1) >= 3)
+        || (d.phaseBoost && elems.length >= 2)
+        || (d.inertBreaker && elems.length >= 2)
+        || (d.healOnSeg && (condDef.event === 'hurt' || condDef.event === 'hit'));
+    });
+    /* 逻辑门的判定条件须在当前装配下确实可满足 */
+    const branchReachable = !!branchDef && (() => {
+      switch (branchDef.id) {
+        case 'if_crowd': return condDef.event === 'near' || !!ed.ratio;
+        case 'if_elem': return elems.length >= 2;
+        case 'if_alt': case 'if_chain_alt': return !!altDef;
+        case 'if_else_guard': return !!altDef || !!ed.shield;
+        case 'if_boss': return condDef.event === 'boss' || !!ed.armorBreak;
+        case 'if_moving': return condDef.event === 'dash' || condDef.cruiseTag;
+        case 'if_lowhp': return condDef.event === 'hurt';
+        case 'if_still_nurture': return condDef.kind === 'clock';
+        default: return true;
+      }
+    })();
+    const reactionPair = elems.length >= 2 && !!CFG.reactionBetween(elems[0], elems[1]);
+    const syntaxScore = (condEffectCoupled ? 1 : 0) + (modCondCoupled ? 1 : 0)
+      + (branchReachable ? 1 : 0) + (reactionPair ? 1 : 0);
+    let syntaxMul = 1;
+    if (syntaxScore >= 3) syntaxMul += (A2.synergyBonus || 0.42);
+    else if (syntaxScore <= 1) syntaxMul -= (A2.mismatchPenalty || 0.30);
+    modPowerMul *= syntaxMul;
+
     if (improvScale > 0) {
       const edits = Math.min(7, (FW.Game && FW.Game.editCount) || 0);
       const distinctElems = elems.length + (altDef && altDef.element && !elems.includes(altDef.element) ? 1 : 0);
@@ -288,7 +333,8 @@
       modPowerMul *= 1 + Math.min(0.36, formsCnt * 0.03);
     }
 
-    const amp = 1 + A.ampLinear * dc + A.ampLinear * de + A.ampCross * dc * de + modAmpBonus;
+    const amp = 1 + A.ampLinear * dc + A.ampLinear * de + A.ampCross * dc * de
+      + Math.min(0.30, modAmpBonus);
     const cd = CFG.cond(c.id);
 
     const rawThr = (cd.base * thrMul) / (qc * Math.pow(amp, A.thrExp));
@@ -299,7 +345,7 @@
     const segments = Math.max(1, Math.round(
       n.n * (1 + A.segLinear * dc + A.segLinear * de) * Math.pow(amp, A.segExp)) + segBonus);
 
-    const rawPower = ed.base * qe * amp * modPowerMul;
+    const rawPower = ed.base * qe * amp * Math.min(2.0, modPowerMul);
     const power = ed.ratio ? Math.min(ed.cap, rawPower) : rawPower;
     const cost = costOf(e);
 
@@ -324,6 +370,11 @@
 
     const attrLines = [];
     attrLines.push('共鸣系数 ×' + amp.toFixed(2) + (elemText ? ' · 附着元素：' + elemText : ' · 无元素（可加元素或成语算子）'));
+    attrLines.push(syntaxScore >= 3
+      ? '语法协同 ×' + syntaxMul.toFixed(2) + '：条件·主效果·逻辑门·元素彼此呼应'
+      : syntaxScore <= 1
+        ? '语法错配 ×' + syntaxMul.toFixed(2) + '：部件未成句，效度折损'
+        : '语法半合 ×' + syntaxMul.toFixed(2) + '：再补逻辑门或双元素可增益');
     if (formDef) attrLines.push('体式【' + formDef.label + ' / ' + lineRule + '】：' + formDef.desc);
     if (readMode === 'fu') attrLines.push('赋体铺陈：当前 ' + formInfo.fuWeight + ' 枚扩展块 → 强度 +' + Math.min(85, formInfo.fuWeight * 14) + '%');
     if (readMode === 'embed' && formInfo.borrowedVerses.length) {
