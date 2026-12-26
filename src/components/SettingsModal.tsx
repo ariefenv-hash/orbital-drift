@@ -368,16 +368,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose }) =
 
           <div className="lg:col-span-5 flex flex-col gap-4">
             <AospCard variant="filled" className="p-4 flex flex-col gap-3">
-              <div className="text-[14px] font-semibold">ColorScheme.kt 风格矩阵</div>
-              <AospButtonGroup
-                size="sm"
-                value={theme.style}
-                onChange={(v) => Theme.set({ style: v })}
-                options={styleKeys.map((k) => ({
-                  value: k,
-                  label: Theme.STYLE_SHORT[k] || k,
-                }))}
-              />
+              <div className="text-[14px] font-semibold">ColorScheme.kt 风格矩阵（{styleKeys.length} 套）</div>
+              <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-2 xl:grid-cols-3 gap-1.5">
+                {styleKeys.map((k) => {
+                  const selected = theme.style === k;
+                  const pv = Theme.preview(theme.seedHex, k, theme.dark);
+                  const dotCol = pv?.active?.[0] || 'var(--md-sys-color-primary)';
+                  return (
+                    <AospButton
+                      key={k}
+                      variant={selected ? 'filled' : 'outlined'}
+                      size="xs"
+                      className="justify-start px-2.5"
+                      onClick={() => Theme.set({ style: k })}
+                    >
+                      <span
+                        className="inline-block w-2.5 h-2.5 rounded-full shrink-0 mr-1.5"
+                        style={{ backgroundColor: dotCol, border: '1px solid rgba(255,255,255,0.28)' }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{Theme.STYLE_SHORT[k] || k}</span>
+                    </AospButton>
+                  );
+                })}
+              </div>
 
               <div className="flex items-center justify-between pt-2">
                 <div>
@@ -519,25 +533,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose }) =
               />
             </div>
 
-            {FW.CFG?.FONT_AXIS_PRESETS && (
-              <div className="pt-1">
-                <div className="text-[12px] mb-1.5" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                  可变字体气韵预设（当前：{FW.Fonts?.currentPreset?.() || 'hub'}）
+            {FW.CFG?.FONT_SUITES && (
+              <div className="pt-1 flex flex-col gap-1.5">
+                <div className="text-[12px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                  六域联动字体套组（当前：{FW.Fonts?.currentSuite?.() || 'standard'}）
                 </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {Object.values(FW.CFG.FONT_AXIS_PRESETS).map((fp: any) => (
-                    <AospButton
-                      key={fp.id}
-                      variant={FW.Fonts?.currentPreset?.() === fp.id ? 'filled' : 'outlined'}
-                      size="xs"
-                      onClick={() => {
-                        FW.Fonts?.applyPreset?.(fp.id);
-                        UI?.toast(`已应用字体轴预设：${fp.label}`);
-                      }}
-                    >
-                      {fp.label}
-                    </AospButton>
-                  ))}
+                <div className="grid grid-cols-1 gap-1.5">
+                  {Object.values(FW.CFG.FONT_SUITES).map((su: any) => {
+                    const active = (FW.Fonts?.currentSuite?.() || 'standard') === su.id;
+                    const sc = su.scopes || {};
+                    return (
+                      <button
+                        key={su.id}
+                        type="button"
+                        onClick={() => {
+                          FW.Fonts?.applySuite?.(su.id);
+                          UI?.toast(`已应用六域字体套组：${su.label}`, 'ok');
+                        }}
+                        className="p-2.5 text-left cursor-pointer transition-all"
+                        style={{
+                          borderRadius: 'calc(12px * var(--m3e-shape-scale, 1))',
+                          backgroundColor: active
+                            ? 'var(--md-sys-color-primary-container)'
+                            : 'var(--md-sys-color-surface-container-highest)',
+                          border: active
+                            ? '1.5px solid var(--md-sys-color-primary)'
+                            : '1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent)',
+                        }}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] font-semibold">{su.label}</span>
+                          <span className="text-[10px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                            {active ? '使用中' : '切换'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-3 mt-1 text-[11px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                          <span style={{ fontVariationSettings: `"wght" ${sc.combat?.wght ?? 620}, "wdth" ${sc.combat?.wdth ?? 96}` }}>HUD 数值</span>
+                          <span className="font-display" style={{ fontVariationSettings: `"wght" ${sc.verse?.wght ?? 580}, "wdth" ${sc.verse?.wdth ?? 98}` }}>诗律标题</span>
+                          <span className="font-archive" style={{ fontVariationSettings: `"wght" ${sc.codex?.wght ?? 440}` }}>典籍正文</span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -698,7 +735,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ open, onClose }) =
               </span>
             </div>
             <div className="text-[11px] font-archive">
-              已配置 6 轨无缝循环 Ogg Vorbis 场景配乐（`public/audio/bgm_*.ogg`，含第一星卷 4 轨与第二星卷慢旅 2 轨），独立于 24 声道合成 SFX 并在解码异常时静默降级。
+              已配置 8 轨无缝循环 Ogg Vorbis 场景配乐（`public/audio/bgm_*.ogg`，含核心 4 轨、卷二慢旅 2 轨及纯中式/纯西洋 2 轨；全部由 CC0 1.0 开源实录采样重新编排渲染），独立于 24 声道合成 SFX 并在解码异常时静默降级。
             </div>
           </div>
         </AospCard>

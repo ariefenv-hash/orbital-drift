@@ -458,12 +458,47 @@
     if (e.boss && CFG.BALANCE.bossHitCapRatio > 0) {
       const cap = Math.max(24, Math.min(
         e.hpMax * CFG.BALANCE.bossHitCapRatio,
-        CFG.BALANCE.bossHitCapAbs || 90
+        CFG.BALANCE.bossHitCapAbs || 55
       ));
       if (finalDmg > cap) finalDmg = cap;
     }
     e.hp -= finalDmg;
     e.hitFlash = 0.20;
+    /* 战役星核 70% / 35% 血量分段机制：换招震波、护印提示与召唤伴飞 */
+    if (e.boss && !e.isPoiseDuel && e.hp > 0) {
+      const frac = e.hp / Math.max(1, e.hpMax);
+      const curPhase = e.bossPhase || 1;
+      if (curPhase < 2 && frac <= 0.70) {
+        e.bossPhase = 2;
+        e.waveAcc = 3.6;
+        ring(game, e.x, e.y, { r0: 14, r1: 190, life: 0.55, color: '#FFD678', width: 3.2 });
+        floatText(game, e.x, e.y - e.r - 34, '二相 · 护印转换', '#FFD678');
+        shake(game, 5);
+        const addDef = CFG.ENEMIES.find(x => x.id === 'wisp') || CFG.ENEMIES[0];
+        if (addDef && game.enemies.length < CFG.BALANCE.enemyCap - 2) {
+          for (let k = 0; k < 2; k++) {
+            const ang = Math.atan2(game.player.y - e.y, game.player.x - e.x) + (k === 0 ? -0.9 : 0.9);
+            spawnEnemy(game, addDef, e.x + Math.cos(ang) * 70, e.y + Math.sin(ang) * 70);
+          }
+        }
+        if (FW.UI && FW.UI.pushLog) FW.UI.pushLog(`「${e.name}」进入二相，释放护印震波并唤来随航机`, 'boss');
+      } else if (curPhase < 3 && frac <= 0.35) {
+        e.bossPhase = 3;
+        e.waveAcc = 4.0;
+        e.speed = (e.speed || 50) * 1.18;
+        ring(game, e.x, e.y, { r0: 18, r1: 240, life: 0.62, color: '#FF9A62', width: 3.6 });
+        floatText(game, e.x, e.y - e.r - 34, '终相 · 炉芯过载', '#FF9A62');
+        shake(game, 7);
+        const addDef = CFG.ENEMIES.find(x => x.id === 'comet') || CFG.ENEMIES[0];
+        if (addDef && game.enemies.length < CFG.BALANCE.enemyCap - 3) {
+          for (let k = 0; k < 3; k++) {
+            const ang = (k / 3) * TAU;
+            spawnEnemy(game, addDef, e.x + Math.cos(ang) * 84, e.y + Math.sin(ang) * 84);
+          }
+        }
+        if (FW.UI && FW.UI.pushLog) FW.UI.pushLog(`「${e.name}」进入终相，脉冲频率明显加快`, 'boss');
+      }
+    }
     if (e.def && e.def.id === 'collector' && !FW.reduced && Math.random() < 0.45) {
       fx(game, e.x, e.y, { vx:(Math.random()-0.5)*70, vy:(Math.random()-0.5)*70, life:0.55, r:2.8, color:'#FFE07D' });
     }
@@ -528,7 +563,7 @@
     game.rewardKills++;
     if (game.rewardKills >= CFG.REWARD_KILL_STEP) {
       game.rewardKills = 0;
-      if (!game.curNode || (game.curNode.type !== 'epilogue_ch6' && game.curNode.type !== 'tutorial' && !game.curNode.stayGate)) {
+      if (!game.curNode || (game.curNode.type !== 'epilogue_ch6' && game.curNode.type !== 'tutorial' && game.curNode.type !== 'beacon_ch2' && !game.curNode.stayGate)) {
         game.offerReward('kills');
       }
     }
@@ -634,12 +669,29 @@
     if (!o || o.done) return false;
     const p = game.player;
     if (o.kind === 'beacon_ch2') {
-      o.charge = Math.min(100, (o.charge || 0) + (elemId ? 22 : 12));
-      ring(game, o.x, o.y, { r0:10, r1:64, life:0.25, color:'#7FE3F5', width:2 });
-      if (o.charge >= 100 && !o.done) {
-        o.done = true;
-        Audio.play('reward');
-        if (game.onWorldObjEvent) game.onWorldObjEvent('beacon_ch2', o);
+      o.elemsHit = Array.isArray(o.elemsHit) ? o.elemsHit : [];
+      if (!elemId) {
+        floatText(game, o.x, o.y - 34, '需要带元素招式轻触中继台', '#7FE3F5');
+        return true;
+      }
+      if (!o.elemsHit.includes(elemId)) {
+        o.elemsHit.push(elemId);
+        o.charge = Math.min(100, Math.round((o.elemsHit.length / 3) * 100));
+        const el = CFG.element(elemId);
+        const col = el ? el.color : '#7FE3F5';
+        ring(game, o.x, o.y, { r0: 12, r1: 110, life: 0.48, color: col, width: 2.6 });
+        floatText(game, o.x, o.y - 36, `校频 ${o.elemsHit.length}/3 · ${el ? el.label : elemId}`, col);
+        Audio.play('pickup');
+        if (o.elemsHit.length >= 3 && !o.done) {
+          o.done = true;
+          o.charge = 100;
+          Audio.play('reward');
+          ring(game, o.x, o.y, { r0: 16, r1: 180, life: 0.65, color: '#FFD678', width: 3.0 });
+          if (game.onWorldObjEvent) game.onWorldObjEvent('beacon_ch2', o);
+        }
+      } else {
+        ring(game, o.x, o.y, { r0: 10, r1: 58, life: 0.28, color: '#7FE3F5', width: 1.8, soft: true });
+        floatText(game, o.x, o.y - 32, '换一种元素轻触即可', '#8FD3E8');
       }
       return true;
     }
@@ -650,6 +702,33 @@
       floatText(game, p.x, p.y - 26, '共鸣充能：' + (el ? el.label : o.elem), el ? el.color : '#8FD3E8');
       ring(game, o.x, o.y, { r0:8, r1:52, life:0.28, color: el ? el.color : '#8FD3E8', width:2 });
       Audio.play('pickup');
+      return true;
+    }
+    if (o.kind === 'refract_crystal') {
+      if (o.cd && o.cd > 0) return false;
+      o.cd = 1.6;
+      const refElem = elemId || o.elem || 'frost';
+      const el = CFG.element(refElem);
+      const col = el ? el.color : (o.color || '#7FE3F5');
+      ring(game, o.x, o.y, { r0:10, r1:230, life:0.46, color:col, width:2.8 });
+      let hitCount = 0;
+      for (const e of game.enemies) {
+        if (!e.dead && (e.x - o.x) ** 2 + (e.y - o.y) ** 2 < 230 * 230) {
+          damageEnemy(game, e, Math.max(14, dmg * 0.85), { element:refElem, color:col });
+          game.chains.push({ x1:o.x, y1:o.y, x2:e.x, y2:e.y, life:0.24, max:0.24, color:col });
+          hitCount++;
+        }
+      }
+      for (const wo of (game.worldObjs || [])) {
+        if (wo === o || wo.done) continue;
+        if ((wo.x - o.x) ** 2 + (wo.y - o.y) ** 2 < 230 * 230) {
+          if ((wo.kind === 'pillar' && !wo.calibrated) || wo.kind === 'beacon_ch2') {
+            hitWorldObj(game, wo, refElem, Math.max(10, dmg * 0.7));
+          }
+        }
+      }
+      floatText(game, o.x, o.y - 28, hitCount > 0 ? `折射波 ×${hitCount}` : '晶簇折射', col);
+      Audio.play('rule');
       return true;
     }
     if (o.kind === 'pillar') {
@@ -760,24 +839,26 @@
       for (const o of game.worldObjs) {
         o.pulse = (o.pulse || 0) + dt;
         if (o.towerCd > 0) o.towerCd = Math.max(0, o.towerCd - dt);
+        if (o.cd > 0) o.cd = Math.max(0, o.cd - dt);
         if (o.done) continue;
         const d = Math.hypot(p.x - o.x, p.y - o.y);
         if (o.kind === 'crystal_cluster' && d < 68 && (!o.cd || o.cd <= 0)) {
           o.cd = 2.6;
           hitWorldObj(game, o, o.elem, 10);
-        } else if (o.kind === 'beacon_ch2' && d < 92) {
-          o.charge = Math.min(100, (o.charge || 0) + dt * 28);
-          if (o.charge >= 100 && !o.done) {
+        } else if (o.kind === 'linger_buoy' && d < 96) {
+          o.scan = Math.min(100, (o.scan || 0) + dt * 62);
+          if (o.scan >= 100 && !o.done) {
             o.done = true;
-            Audio.play('reward');
-            if (game.onWorldObjEvent) game.onWorldObjEvent('beacon_ch2', o);
+            Audio.play('pickup');
+            ring(game, o.x, o.y, { r0: 10, r1: 92, life: 0.52, color: o.color || '#7FE3F5', width: 2.2 });
+            if (game.onWorldObjEvent) game.onWorldObjEvent('linger_buoy_scanned', o);
           }
         } else if ((o.kind === 'wreck_ch4' || o.kind === 'trial_shrine_ch5') && d < 120 && !o.dialogueShown) {
           o.dialogueShown = true;
           if (game.onWorldObjEvent) game.onWorldObjEvent(o.kind + '_approach', o);
-        } else if (o.kind === 'landing_reef' && d < 52 && !o.done) {
+        } else if (o.kind === 'landing_reef' && d < 68 && !o.done) {
           o.done = true;
-          Audio.play('reward');
+          Audio.play('pickup');
           if (game.onWorldObjEvent) game.onWorldObjEvent('landing_reached', o);
         } else if (o.kind === 'explore_beacon' && d < 84) {
           o.scan = Math.min(100, (o.scan || 0) + dt * 62);
@@ -786,6 +867,14 @@
             Audio.play('reward');
             ring(game, o.x, o.y, { r0:10, r1:82, life:0.48, color:o.color || '#FFE07D', width:2.5 });
             if (game.onWorldObjEvent) game.onWorldObjEvent('explore_beacon_scanned', o);
+          }
+        } else if (o.kind === 'rumor_beacon' && d < 78) {
+          o.scan = Math.min(100, (o.scan || 0) + dt * 75);
+          if (o.scan >= 100 && !o.done) {
+            o.done = true;
+            Audio.play('reward');
+            ring(game, o.x, o.y, { r0:8, r1:78, life:0.44, color:'#FFD678', width:2.2 });
+            if (game.onWorldObjEvent) game.onWorldObjEvent('rumor_beacon_scanned', o);
           }
         } else if (o.kind === 'departure_buoy' && d < 54 && !o.done) {
           o.done = true;
@@ -889,7 +978,10 @@
     const s = CFG.scale(game.time);
 
     if (!isPeaceful) {
-      const nodeSpawnMul = (curNode && curNode.type === 'boss') ? 0.42 : (curNode && curNode.type === 'pillars_ch3') ? 0.50 : 1.0;
+      const nodeSpawnMul = (curNode && curNode.type === 'boss') ? 0.42
+        : (curNode && curNode.type === 'pillars_ch3') ? 0.50
+        : (curNode && curNode.type === 'beacon_ch2') ? 0.25
+        : 1.0;
       game.spawnAcc += dt * s.rate * (stMod.spawnMul || 1) * nodeSpawnMul;
       let list = CFG.unlocked(game.time);
       if (curNode && Array.isArray(curNode.enemies) && curNode.enemies.length) {
@@ -976,9 +1068,10 @@
       }
       if (e.boss) {
         e.waveAcc += dt;
-        if (e.waveAcc > 4.5) {
+        const waveInterval = e.bossPhase === 3 ? 3.2 : (e.bossPhase === 2 ? 3.8 : 4.5);
+        if (e.waveAcc > waveInterval) {
           e.waveAcc = 0;
-          ring(game, e.x, e.y, { r0:20, r1:210, life:0.55, color:'#f0b47a', width:3 });
+          ring(game, e.x, e.y, { r0:20, r1:210, life:0.55, color: e.bossPhase === 3 ? '#FF9A62' : '#f0b47a', width:3 });
           if (d < 210) hurtPlayer(game, e.dmg * 0.8);
         }
       }
@@ -1506,16 +1599,66 @@
       const col = el ? el.color : (o.color || '#FFD678');
 
       if (o.kind === 'landing_reef') {
+        // 第 6-5 章结尾飞向星球推进：从星图小点平滑放大至 ≥1.5× 视口，叠 10 圈引力场 + 双制动环 + 黄色标旗
+        const prog = Math.max(0, Math.min(1, game.epilogueProg || 0));
+        const eased = 1 - Math.pow(1 - prog, 2.2);
+        const maxR = Math.max(game.view.w, game.view.h) * 1.55;
+        const planetR = 42 + (maxR - 42) * eased;
+        const cx = x + (game.view.w * 0.5 - x) * Math.min(1, eased * 1.15);
+        const cy = y + (game.view.h * 0.55 + planetR * 0.72 - y) * Math.min(1, eased * 1.15);
+
+        // 10 圈引力场（参照 A17 VisibleUniverse.drawGravitationalField）
+        ctx.save();
+        for (let g = 1; g <= 10; g++) {
+          const gr = planetR + g * (28 + (1 - eased) * 12);
+          ctx.strokeStyle = A('#7CECE0', 0.22 * (1 - g / 12));
+          ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(cx, cy, gr, 0, TAU); ctx.stroke();
+        }
+        // 2 道制动 / 着陆环（参照 A17 drawAutopilot）
+        ctx.strokeStyle = A('#FFD678', 0.55);
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(cx, cy, planetR + 48, 0, TAU); ctx.stroke();
+        ctx.strokeStyle = A('#8CE0A8', 0.65);
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, planetR + 18, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
         if (V && V.drawClippedPlanetTexture) {
-          V.drawClippedPlanetTexture(ctx, x, y, 42, 0, '#1C3B4B', '#7CECE0', 0);
-          V.drawLandingFlag(ctx, x, y, 42, -Math.PI * 0.5, '#FFD678');
+          V.drawClippedPlanetTexture(ctx, cx, cy, planetR, 0, '#1C3B4B', '#7CECE0', eased * 0.25);
+          if (V.drawLandingFlag) V.drawLandingFlag(ctx, cx, cy, planetR, -Math.PI * 0.5, '#FFD678');
         } else {
           ctx.fillStyle = '#1C3B4B';
-          ctx.beginPath(); ctx.arc(x, y, 42, 0, TAU); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, cy, planetR, 0, TAU); ctx.fill();
         }
-        ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFD678';
-        ctx.fillText('零号出港礁 · 黄旗锚地', x, y + 60);
+        if (prog < 0.75) {
+          ctx.font = '600 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#FFD678';
+          ctx.fillText('零号出港礁 · 制动降落', cx, Math.max(48, cy - planetR - 20));
+        }
+        continue;
+      }
+
+      if (o.kind === 'linger_buoy') {
+        const prog = Math.min(1, (o.scan || 0) / 100);
+        ctx.save(); ctx.translate(x, y);
+        ctx.setLineDash([4, 5]);
+        ctx.strokeStyle = o.done ? A('#8CE0A8', 0.75) : A('#7FE3F5', 0.80);
+        ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        poly(ctx, 0, 0, 12, 6, o.pulse * 0.35);
+        ctx.fillStyle = A(o.done ? '#8CE0A8' : '#7FE3F5', 0.28); ctx.fill(); ctx.stroke();
+        if (!o.done && prog > 0.01) {
+          ctx.strokeStyle = '#FFD678'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(0, 0, 30, -Math.PI / 2, -Math.PI / 2 + TAU * prog); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.font = '600 11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = o.done ? '#8CE0A8' : '#7FE3F5';
+        ctx.fillText(o.done ? `${o.label} ✓` : `${o.label}${prog > 0 ? ' ' + Math.round(o.scan) + '%' : ' (靠近读取)'}`, x, y - 34);
         continue;
       }
 
@@ -1527,6 +1670,46 @@
         ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillStyle = col;
         ctx.fillText((el ? el.name : '') + '晶簇(碰触充能)', x, y + 24);
+        continue;
+      }
+
+      if (o.kind === 'refract_crystal') {
+        const ready = !(o.cd && o.cd > 0);
+        ctx.save(); ctx.translate(x, y);
+        ctx.fillStyle = A(col, ready ? 0.26 : 0.10);
+        ctx.strokeStyle = ready ? col : A(col, 0.45);
+        ctx.lineWidth = ready ? 2.0 : 1.2;
+        ctx.rotate(o.pulse * 0.65);
+        poly(ctx, 0, 0, 16, 4, Math.PI / 4); ctx.fill(); ctx.stroke();
+        if (ready) {
+          ctx.beginPath(); ctx.arc(0, 0, 22 + Math.sin(o.pulse * 3.5) * 2.5, 0, TAU);
+          ctx.strokeStyle = A(col, 0.36); ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        ctx.restore();
+        ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = ready ? col : A(col, 0.6);
+        ctx.fillText(ready ? '折射晶簇(击中散波)' : '折射晶簇(充能中)', x, y + 28);
+        continue;
+      }
+
+      if (o.kind === 'rumor_beacon') {
+        const prog = Math.min(1, (o.scan || 0) / 100);
+        ctx.save(); ctx.translate(x, y);
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = o.done ? A('#8CE0A8', 0.7) : A('#FFD678', 0.78);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(0, 0, 20, 0, TAU); ctx.stroke();
+        ctx.setLineDash([]);
+        poly(ctx, 0, 0, 11, 4, o.pulse * 0.5);
+        ctx.fillStyle = A(o.done ? '#8CE0A8' : '#FFD678', 0.34); ctx.fill();
+        if (!o.done && prog > 0.01) {
+          ctx.strokeStyle = '#FFD678'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(0, 0, 26, -Math.PI / 2, -Math.PI / 2 + TAU * prog); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = o.done ? '#8CE0A8' : '#FFD678';
+        ctx.fillText(o.done ? `${o.label} ✓` : `${o.label}${prog > 0 ? ' ' + Math.round(o.scan) + '%' : ' (偏航拾遗)'}`, x, y - 28);
         continue;
       }
 
@@ -1581,7 +1764,7 @@
       const capText = o.kind === 'pillar'
         ? (o.calibrated ? `${o.label} · 脉冲塔${o.towerCd > 0 ? '冷却' : '就绪(击触发)'}` : `${o.label} [${el ? el.name : ''}]`)
         : o.kind === 'beacon_ch2'
-          ? `${o.label} (${Math.round(o.charge || 0)}%)`
+          ? `${o.label} · 校频 ${(o.elemsHit ? o.elemsHit.length : 0)}/3`
           : (o.hpMax ? `${o.label} (${Math.ceil(o.hp || 0)}/${o.hpMax})` : o.label);
       ctx.fillText(o.done ? `${o.label} ✓` : capText, x, y - (o.r || 24) - 10);
     }
@@ -1596,10 +1779,12 @@
     drawWorldObjsAndHazards(ctx, game, ox, oy);
 
     for (const r of game.rings) {
-      const k = 1 - r.life / r.max;
-      ctx.globalAlpha = (1 - k) * (r.soft ? 0.5 : 0.9);
-      ctx.strokeStyle = r.color; ctx.lineWidth = r.width * (1 - k * 0.5);
-      ctx.beginPath(); ctx.arc(r.x + ox, r.y + oy, r.r0 + (r.r1 - r.r0) * k, 0, TAU); ctx.stroke();
+      const k = Math.max(0, Math.min(1, 1 - Math.max(0, r.life) / Math.max(0.001, r.max)));
+      const rad = Math.max(0, r.r0 + (r.r1 - r.r0) * k);
+      if (rad <= 0.1) continue;
+      ctx.globalAlpha = Math.max(0, (1 - k) * (r.soft ? 0.5 : 0.9));
+      ctx.strokeStyle = r.color; ctx.lineWidth = Math.max(0.4, r.width * (1 - k * 0.5));
+      ctx.beginPath(); ctx.arc(r.x + ox, r.y + oy, rad, 0, TAU); ctx.stroke();
     }
     ctx.globalAlpha = 1;
 
@@ -1736,9 +1921,12 @@
     }
 
     for (const q of game.particles) {
-      ctx.globalAlpha = Math.max(0, q.life / q.max);
+      const frac = Math.max(0, Math.min(1, Math.max(0, q.life) / Math.max(0.001, q.max)));
+      const pr = Math.max(0, q.r * frac);
+      if (pr <= 0.05) continue;
+      ctx.globalAlpha = frac;
       ctx.fillStyle = q.color;
-      ctx.beginPath(); ctx.arc(q.x + ox, q.y + oy, q.r * (q.life / q.max), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(q.x + ox, q.y + oy, pr, 0, TAU); ctx.fill();
     }
     ctx.globalAlpha = 1;
     for (const f of game.floats) {

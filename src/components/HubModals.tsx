@@ -728,7 +728,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
 
       {/* SECTION 3: CODEX & WORLDBUILDING */}
       {(section === 'codex' || section === 'puzzle') && codexTab !== 'puzzle' && (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 fv-scope-codex">
           {!embedded && (
             <div className="overflow-x-auto aosp-scroll">
               <AospButtonGroup
@@ -1405,7 +1405,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
 
       {/* SECTION 5: INTERACTIVE PUZZLES */}
       {(section === 'puzzle' || (section === 'codex' && codexTab === 'puzzle')) && (
-        <AospStretchList className="max-h-[455px] pr-0.5">
+        <AospStretchList className="max-h-[455px] pr-0.5 fv-scope-codex">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* Puzzle 1 */}
             <AospCard variant={solvedMap.p1_verse ? 'tonal' : 'filled'} className="p-4 flex flex-col justify-between gap-3">

@@ -76,6 +76,9 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
   const [activePresetId, setActivePresetId] = useState<string>(() =>
     Fonts?.currentPreset ? Fonts.currentPreset() : 'hub'
   );
+  const [activeSuiteId, setActiveSuiteId] = useState<string>(() =>
+    Fonts?.currentSuite ? Fonts.currentSuite() : 'standard'
+  );
 
   useEffect(() => {
     if (shipName) setDraftName(shipName);
@@ -84,6 +87,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
 
   useEffect(() => {
     if (Fonts?.currentPreset) setActivePresetId(Fonts.currentPreset());
+    if (Fonts?.currentSuite) setActiveSuiteId(Fonts.currentSuite());
   }, [modal, tab]);
 
   if (!CFG || !UI) return null;
@@ -131,6 +135,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
   };
 
   const fontPresets = Object.values(CFG.FONT_AXIS_PRESETS || {}) as any[];
+  const fontSuites = Object.values(CFG.FONT_SUITES || {}) as any[];
   const fontRoles = Object.values(CFG.FONT_ROLES || {}) as any[];
   const bgmTracks = Object.values(CFG.BGM_TRACKS || {}) as any[];
   const bgmStatus = Audio?.bgmStatus ? Audio.bgmStatus() : null;
@@ -146,7 +151,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
       {/* Unified Navigation Bar (<600dp bottom fixed bar, >=600dp left vertical rail) */}
       <nav
         aria-label="星墟主导航"
-        className="order-3 min-[600px]:order-1 shrink-0 flex flex-row min-[600px]:flex-col items-center justify-around min-[600px]:justify-start min-[840px]:items-stretch gap-1 min-[600px]:gap-1.5 px-1.5 py-1.5 min-[600px]:py-3 min-[600px]:w-[82px] min-[840px]:w-[200px] min-[840px]:px-2 pb-safe-nav z-20"
+        className="order-3 min-[600px]:order-1 shrink-0 flex flex-row min-[600px]:flex-col items-center justify-around min-[600px]:justify-start min-[840px]:items-stretch gap-1 min-[600px]:gap-1.5 px-1.5 py-1.5 min-[600px]:py-3 min-[600px]:w-[82px] min-[840px]:w-[200px] min-[840px]:px-2 pb-safe-nav z-20 fv-scope-hub"
         style={{
           backgroundColor: 'var(--md-sys-color-surface-container-low)',
           borderTop: '1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent)',
@@ -549,6 +554,51 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
                       本地已内置 Google Sans Flex 可变字体（含 wght/wdth/ROND 轴）与 Google Sans Code；五类中文角色（屏显臻宋 / 霞鹜文楷 / 昭源环方 / 思源宋体 VF / 京华老宋体）按需加载在线字体包，离线逐款回退系统宋楷栈。
                     </div>
 
+                    {fontSuites.length > 0 && (
+                      <div className="flex flex-col gap-2">
+                        <div className="text-[12px] font-medium" style={{ color: 'var(--md-sys-color-primary)' }}>
+                          六域联动字体套组（默认各域同时分化，独立持久化于 frostwaste.fontSuite.v1）
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                          {fontSuites.map((su: any) => {
+                            const active = activeSuiteId === su.id;
+                            const sc = su.scopes || {};
+                            return (
+                              <button
+                                key={su.id}
+                                type="button"
+                                onClick={() => {
+                                  Fonts?.applySuite?.(su.id);
+                                  setActiveSuiteId(su.id);
+                                  UI.toast(`已切换六域字体套组：${su.label}`, 'ok');
+                                }}
+                                className="p-2.5 text-left cursor-pointer transition-all flex flex-col gap-1"
+                                style={{
+                                  borderRadius: 'calc(12px * var(--m3e-shape-scale, 1))',
+                                  backgroundColor: active
+                                    ? 'var(--md-sys-color-primary-container)'
+                                    : 'var(--md-sys-color-surface-container-highest)',
+                                  border: active
+                                    ? '1.5px solid var(--md-sys-color-primary)'
+                                    : '1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent)',
+                                }}
+                              >
+                                <div className="text-[12px] font-semibold">{su.label}</div>
+                                <div className="text-[10px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                  {su.note}
+                                </div>
+                                <div className="flex items-center justify-between gap-1 pt-1 text-[10px] border-t" style={{ borderColor: 'color-mix(in srgb, var(--md-sys-color-outline-variant) 35%, transparent)' }}>
+                                  <span style={{ fontVariationSettings: `"wght" ${sc.combat?.wght ?? 620}, "wdth" ${sc.combat?.wdth ?? 96}` }}>HUD</span>
+                                  <span className="font-display" style={{ fontVariationSettings: `"wght" ${sc.verse?.wght ?? 580}, "wdth" ${sc.verse?.wdth ?? 98}` }}>诗律</span>
+                                  <span className="font-archive" style={{ fontVariationSettings: `"wght" ${sc.codex?.wght ?? 440}` }}>典籍</span>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {fontPresets.map((fp) => {
                         const active = activePresetId === fp.id;
@@ -636,7 +686,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
                       ))}
                     </div>
                     <div className="text-[11px] font-stele" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                      已内置 {bgmTracks.length} 轨 Ogg Vorbis 场景配乐（FluidSynth + MIT FluidR3Mono 音源渲染），含第一星卷 4 轨与第二星卷慢旅 2 轨（璇玑拾遗 / 止水重韵），按航行/织律/锚礁/碑铭自动无缝切换；解码异常时自动静默回退，不影响实时合成 SFX。
+                      已内置 {bgmTracks.length} 轨 Ogg Vorbis 场景配乐（FluidSynth + MIT FluidR3Mono 音源渲染），按航行/织律/锚礁/碑铭/卷二慢旅与中式·西洋独立声景自动无缝切换；解码异常时自动静默回退，不影响实时合成 SFX。
                     </div>
                   </AospCard>
                 </AospStretchList>

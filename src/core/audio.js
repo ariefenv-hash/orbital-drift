@@ -251,12 +251,16 @@
     let nextId = 'bgm_hub';
     if (state.over || state.modal === 'over') {
       nextId = 'bgm_settle';
-    } else if (state.modal === 'assemble' || state.modal === 'shop' || state.tab === 'assemble' || state.tab === 'shop') {
+    } else if (state.modal === 'assemble' || state.modal === 'shop' || (state.modal === 'start' && (state.tab === 'assemble' || state.tab === 'shop'))) {
       nextId = 'bgm_assemble';
     } else if (state.started && !state.modal) {
-      if (state.stageId === 'stage_7' || state.stageId === 'stage_8' || state.stageId === 'stage_11') {
+      if (state.stageId === 'stage_10' || state.sectorMotif === 'silent_zone') {
+        nextId = 'bgm_sinic_guqin';
+      } else if (state.stageId === 'stage_12' || state.sectorMotif === 'anti_meter') {
+        nextId = 'bgm_western_observatory';
+      } else if (state.stageId === 'stage_7' || state.stageId === 'stage_8' || state.stageId === 'stage_11') {
         nextId = 'bgm_vol2_astrolabe';
-      } else if (state.stageId === 'stage_9' || state.stageId === 'stage_10' || state.stageId === 'stage_12') {
+      } else if (state.stageId === 'stage_9') {
         nextId = 'bgm_vol2_quies';
       } else {
         nextId = 'bgm_combat';

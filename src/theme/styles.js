@@ -40,7 +40,7 @@
    *  - withLStar 的 L* 计算与 HCT tone 在数学上同源（tone 即 L*），但通道映射路径不同
    *    （LAB a/b 保持、仅改 L），本实现按 Android ColorUtils 公式直译。
    */
-  const { argbFromHex, hexFromArgb, TonalPalette, sanitizeDegreesDouble } = FW.HCT;
+  const { argbFromHex, hexFromArgb, TonalPalette, sanitizeDegreesDouble, Hct, mcuTertiaryPaletteSource } = FW.HCT;
   
   /* ---------- 风格 CoreSpec（ColorScheme.kt L158-195） ---------- */
   
@@ -93,6 +93,8 @@
       case 'constant': return spec.chroma;
       case 'source': return sourceChroma;
       case 'maxOut': return CHROMA_MAX_OUT;
+      case 'scaled': return spec.factor * sourceChroma;
+      case 'halfOrMinus32': return Math.max(sourceChroma - 32.0, sourceChroma * 0.5);
     }
   }
   
@@ -101,7 +103,7 @@
   /** CoreSpec（仅 a1/a2/a3；n1/n2 不参与预览圆，省略） */
   
   
-  /** ColorProvider.kt L71-74 styleList 顺序（壁纸取色每颗种子出 4 个选项） */
+  /** ColorProvider.kt L71-74 styleList 4 项 + MCU 全量拓展变体 6 项 */
   
   
   const THEME_STYLE_SPECS = {
@@ -128,6 +130,38 @@
       a1: { hue: { kind: 'add', degrees: 240.0 }, chroma: { kind: 'constant', chroma: 40.0 } },
       a2: { hue: { kind: 'table', rotations: HUE_EXPRESSIVE_SECONDARY }, chroma: { kind: 'constant', chroma: 24.0 } },
       a3: { hue: { kind: 'table', rotations: HUE_EXPRESSIVE_TERTIARY }, chroma: { kind: 'constant', chroma: 32.0 } },
+    },
+    monochromatic: {
+      a1: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 0.0 } },
+      a2: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 0.0 } },
+      a3: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 0.0 } },
+    },
+    rainbow: {
+      a1: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 48.0 } },
+      a2: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 16.0 } },
+      a3: { hue: { kind: 'add', degrees: 60.0 }, chroma: { kind: 'constant', chroma: 24.0 } },
+    },
+    fruit_salad: {
+      a1: { hue: { kind: 'subtract', degrees: 50.0 }, chroma: { kind: 'constant', chroma: 48.0 } },
+      a2: { hue: { kind: 'subtract', degrees: 50.0 }, chroma: { kind: 'constant', chroma: 36.0 } },
+      a3: { hue: { kind: 'source' }, chroma: { kind: 'constant', chroma: 36.0 } },
+    },
+    fidelity: {
+      a1: { hue: { kind: 'source' }, chroma: { kind: 'source' } },
+      a2: { hue: { kind: 'source' }, chroma: { kind: 'halfOrMinus32' } },
+      a3: { hue: { kind: 'source' }, chroma: { kind: 'source' } },
+      tertiary: 'fidelity',
+    },
+    content: {
+      a1: { hue: { kind: 'source' }, chroma: { kind: 'source' } },
+      a2: { hue: { kind: 'source' }, chroma: { kind: 'halfOrMinus32' } },
+      a3: { hue: { kind: 'source' }, chroma: { kind: 'source' } },
+      tertiary: 'content',
+    },
+    cmf: {
+      a1: { hue: { kind: 'source' }, chroma: { kind: 'source' } },
+      a2: { hue: { kind: 'source' }, chroma: { kind: 'scaled', factor: 0.5 } },
+      a3: { hue: { kind: 'source' }, chroma: { kind: 'scaled', factor: 0.75 } },
     },
   };
   
@@ -227,10 +261,15 @@
       resolveHue(spec.a2.hue, hct.hue),
       resolveChroma(spec.a2.chroma, hct.chroma),
     );
-    const a3 = TonalPalette.fromHueAndChroma(
-      resolveHue(spec.a3.hue, hct.hue),
-      resolveChroma(spec.a3.chroma, hct.chroma),
-    );
+    const a3 = spec.tertiary && mcuTertiaryPaletteSource && Hct
+      ? (() => {
+          const t3 = mcuTertiaryPaletteSource(Hct.fromInt(source), spec.tertiary);
+          return TonalPalette.fromHueAndChroma(t3.hue, t3.chroma);
+        })()
+      : TonalPalette.fromHueAndChroma(
+          resolveHue(spec.a3.hue, hct.hue),
+          resolveChroma(spec.a3.chroma, hct.chroma),
+        );
   
     const accent1 = a1.tone(darkTheme ? shadeToTone(200) : shadeToTone(600)); // s200→80 / s600→40
     const accent2s500 = a2.tone(shadeToTone(500)); // s500→tone 50
@@ -246,12 +285,18 @@
     return { colors };
   }
   
-  /** ThemePicker res/values-zh-rCN/strings.xml content_description_*_color_option */
+  /** ThemePicker res/values-zh-rCN/strings.xml content_description_*_color_option + 6 项拓展 MCU 标签 */
   const THEME_STYLE_LABELS = {
     tonal_spot: '主要动态主题',
     spritz: '主要中性主题',
     vibrant: '主要鲜艳主题',
     expressive: '主要炫彩主题',
+    monochromatic: '拓展·单色',
+    rainbow: '拓展·彩虹',
+    fidelity: '拓展·保真',
+    content: '拓展·内容',
+    fruit_salad: '拓展·果盘',
+    cmf: '拓展·CMF',
   };
 
   FW.Monet = { THEME_STYLE_LABELS, THEME_STYLE_SPECS, buildSchemePreviewColors, colorToLab, labToArgb, withLStar };

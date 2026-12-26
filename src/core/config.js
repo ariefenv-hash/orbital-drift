@@ -156,7 +156,7 @@
   const CONDS = [
     { id: 'timer',  label: '每隔片刻',   kind: 'clock', base: 3.2, unit: '秒', desc: '框自身计时器累加', attr:'稳定性最高，适合配合大威力诗句或周期回盾。' },
     { id: 'hit',    label: '光束命中',   kind: 'event', event: 'hit',    base: 6, unit: '次', desc: '每次光子束命中敌人', attr:'普攻射速越快触发越密，配「齐射/星罗棋布」滚雪球极快。' },
-    { id: 'kill',   label: '清除目标',   kind: 'event', event: 'kill',   base: 3, unit: '次', desc: '每击败一名敌人', attr:'清杂高频永动机，适合搭配范围清场效果。' },
+    { id: 'kill',   label: '清除目标',   kind: 'event', event: 'kill',   base: 3, unit: '次', desc: '每击败一名敌人', attr:'清杂时触发频繁，适合搭配范围清场效果。' },
     { id: 'dash',   label: '跃迁收步',   kind: 'event', event: 'dash',   base: 2, unit: '次', desc: '每次冲刺无敌帧结束', attr:'主动控制爆发时机，跃迁后立刻倾泻火力或铺设信标。' },
     { id: 'hurt',   label: '实伤承受',   kind: 'event', event: 'hurt',   base: 2, unit: '次', desc: '生命值真的减少才计数', attr:'护盾吸收不算数；建议配修复、护盾或「破釜沉舟」。' },
     { id: 'near',   label: '目标环伺',   kind: 'event', event: 'near',   base: 4, unit: '次', desc: '半径内有敌人时每 0.25 秒计一次', attr:'近身防卫核心，敌人贴脸时自动高频反制。' },
@@ -175,7 +175,7 @@
   const BRANCHES = [
     { id:'if_lowhp', label:'若血量<半则狂飙', short:'若残血则×1.55',
       desc:'当生命 < 55% 时主效果强度 ×1.55；否则稳健触发主效果并额外 +6 护盾。',
-      attr:'残血翻盘或半血控血神技：满血时送护盾，危急时伤害暴增 55%。' },
+      attr:'血线高时补护盾，低于半血时伤害提升 55%。' },
     { id:'if_crowd', label:'若近敌≥3则群爆', short:'若群聚则扩域',
       desc:'190px 内敌人 ≥3 名时触发范围 ×1.45 并追加一次环形震荡；否则主效果集火伤害 +30%。',
       attr:'自动识别单挑与群战：人多扩范围，人少变单体增伤。' },
@@ -193,7 +193,7 @@
       attr:'对单攻坚与日常清杂自动切换，专治后期大肉盾与 Boss。' },
     { id:'if_moving', label:'若高速巡航则连射', short:'巡航加速/悬停回盾',
       desc:'航速全开或跃迁期间主效果强度 ×1.35 且弹速 +40%；原地悬停时每段回复 +5 护盾并兼放副效。',
-      attr:'游击时极致倾泻，驻守时化身铁壁堡垒。' },
+      attr:'游击移动时强化主效果，驻守悬停时补盾并兼放副效。' },
     { id:'if_chain_alt', label:'双律并行真门', short:'主副效果每段齐发',
       desc:'每段同时以 85% 强度并列释放主效果与副效果（需装有副效果，否则主效果伤害 +25%）。',
       attr:'打破单段限制的豪华复合门，极佳的跨元素连携破适应膜配置！' },
@@ -232,10 +232,10 @@
       attr:'清场范围与弹道数量翻倍，微幅下调单发倍率但总伤大增。' },
     { id:'idiom_dragon', label:'画龙点睛', isIdiom:true, element:'astral', finisherMul:1.85, powerMul:1.06,
       desc:'每轮连段最后一段必暴击，伤害 ×1.85 并炸开星曜穿透环。',
-      attr:'高段数连发绝配，压轴一击专门收割精英与星核。' },
+      attr:'适合配合高段数连发，用末段集中处理精英与星核。' },
     { id:'idiom_graft', label:'移花接木', isIdiom:true, element:'tide', shieldLeech:0.18, powerMul:1.04,
       desc:'将本框造成伤害的 18% 转为偏导护盾（单段至多 +8），附「汐」印。',
-      attr:'把进攻框直接变成永动护盾源，完美联动「护盾生灭」条件。' },
+      attr:'把进攻框转为持续护盾来源，可配合「护盾生灭」条件循环触发。' },
     { id:'idiom_crane', label:'风声鹤唳', isIdiom:true, element:'frost', nearSpeedup:0.10, powerMul:1.08,
       desc:'周围 190px 内每多 1 名敌人，本框充能加快 10%（上限 +60%），附「霜」印。',
       attr:'越被包围放得越快，专治密集尸潮与高波次压力。' },
@@ -250,10 +250,10 @@
       attr:'弹幕兼备穿透与高频回转，能顺畅挂起大面积沧汐护盾。' },
     { id:'idiom_thunder', label:'雷厉风行', isIdiom:true, element:'volt', speedBonus:0.45, thrMul:0.82, powerMul:1.08,
       desc:'触发阈值 -18%，弹速 +45%，基础强度 +8%，附「雷」印。',
-      attr:'极致提速的雷系引擎，与电光石火叠加可实现连珠滚雷。' },
+      attr:'大幅缩短触发间隔，可与电光石火叠加以提高雷律频率。' },
     { id:'idiom_mirror', label:'镜花水月', isIdiom:true, element:'frost', radiusBonus:0.30, shieldLeech:0.14, powerMul:1.02,
       desc:'技能范围 +30%，造成伤害的 14% 转为偏导护盾，附「霜」印。',
-      attr:'把范围霜爆变为大范围冻场兼吸盾神技。' },
+      attr:'扩大范围霜爆的覆盖面，并在命中时同步补充护盾。' },
     { id:'idiom_phoenix', label:'浴火重生', isIdiom:true, element:'ember', lowHpBoost:0.35, healOnSeg:2.5, powerMul:1.12,
       desc:'每次规则段释放回复 2.5 点生命（半血以下增伤 +35%），附「烬」印。',
       attr:'输出框自带持续回血续航，残血时愈战愈勇。' },
@@ -440,7 +440,7 @@
     { id:'verse_kepler_string', label:'开普勒的静默弦', isVerse:true, meter:'双语题铭', form:'polyglot', lineRule:'汉+拉丁 Harmonia', readMode:'mosaic', element:'astral', base:18,
       motto:'Harmonia · XVII',
       desc:'【双语碑铭·曜】召唤开普勒谐振卫星绕飞船高旋 5.5 秒，周期切割贴身敌人并附着「曜印」。',
-      attr:'独有环轨卫星效果（Harmonia · XVII），亦是唤醒 Android 16 自动巡航彩蛋的重要星轨词条！',
+      attr:'独有环轨卫星效果（Harmonia · XVII），也可与巡航诗律配合唤醒自动代舵。',
       satellites:2, duration:5.5, rOrbit:66, cruiseTag:true },
 
     /* ★ D 层二创设定 · 12 类新体式旗舰代表作 */
@@ -467,7 +467,7 @@
     { id:'verse_fu_catalog', label:'大荒星赋', isVerse:true, meter:'赋体', form:'fu', lineRule:'铺陈随框内词条数', readMode:'fu', element:'tide', base:16,
       motto:'铺陈万象于一框，词繁而势愈宏',
       desc:'【赋体·汐】本框每装入 1 枚成语、分支或副效果，威力额外 +14%、范围 +8%（最多叠至 +85%），卷起沧溟巨澜。',
-      attr:'语法槽扩容矩阵的终极收益承载者，槽位越多赋体铺陈越夸张！',
+      attr:'框内扩槽与词条数量越多，赋体铺陈带来的威力与范围加成越高。',
       rBase:105, rPer:2.1, rCap:330, shieldGain:4 },
     { id:'verse_huiwen_orb', label:'璇玑回文·星潮转', isVerse:true, meter:'回文', form:'huiwen', lineRule:'顺逆双读切换', readMode:'bi', element:'tide', base:18,
       motto:'顺读破万阵，逆读护星枢',
@@ -652,7 +652,7 @@
       code: 'VOL. II',
       title: '第二星卷 · 悬臂之外',
       latin: 'Ultra limen, novae stellae.',
-      desc: '出环方知星海阔，慢行细读古人诗——第 07～12 章三折游记慢旅全线开启，伴随《璇玑拾遗》《止水重韵》六轨配乐巡游六重悬臂母题。',
+      desc: '穿过外缘星门就是悬臂外侧了。这片空域少有急促的警报，一路上多半是旧迁徙舰队留下的残碑、还在缓缓自转的天文台，还有几处听得见回音的星谷。',
       comingSoon: false,
       stageIds: ['stage_7', 'stage_8', 'stage_9', 'stage_10', 'stage_11', 'stage_12'],
     },
@@ -717,7 +717,7 @@
       title:'第一章 · 碎岩前哨',
       subtitle:'无名碎岩港初启试航，顺导完成首次编排与「超导碎甲」',
       latin:'Ex fragmentis, lex.',
-      biomeIndex:1, duration:78, bossHpMul:0.75, spawnMul:0.88, rewardEmblems:20,
+      biomeIndex:1, duration:78, bossHpMul:0.90, spawnMul:0.88, rewardEmblems:20,
       anomaly:'标准引力场 · 五步可跳过交互航行教学',
       verse:'寒星落荒墟，初试断句锋。',
       bossTitle:'碎岩守望者',
@@ -741,13 +741,13 @@
       },
       nodes:[
         { id:'1-1', label:'1-1 碎砾试航', type:'tutorial', duration:26, objective:'完成启航机动与规则首秀（可随时跳过教学）',
-          enemies:['wisp','mote'], comm:'前哨巡航系统上线——试着用方向键/摇杆绕开浮砾。' },
+          enemies:['wisp','mote'], comm:'前哨巡航系统已上线，可以先试着绕开两侧浮砾，熟悉舵机手感和自动主炮。' },
         { id:'1-2', label:'1-2 霜雷初鸣', type:'skirmish', duration:24, targetKills:10, objective:'编排雷/霜框触发「超导碎甲」并清扫 10 敌',
-          enemies:['wisp','mote','golem'], comm:'侦测到岩芯卫厚甲反应：霜印配紫电即可超导破防！' },
-        { id:'1-3', label:'1-3 孤碑遇袭', type:'skirmish', duration:20, targetKills:10, objective:'开启道具共鸣护持残破信标',
-          enemies:['wisp','golem','bat'], comm:'石碑残响渐强……截获半句残诗「星沉万籁绝」。' },
-        { id:'1-4', label:'1-4 守望星核', type:'boss', duration:35, bossName:'碎岩守望者', bossHp:290, objective:'击败「碎岩守望者」收拢残诗信标',
-          enemies:['wisp','golem'], comm:'前哨星核苏醒！击坠之即可获取下一航点密频。' },
+          enemies:['wisp','mote','golem'], comm:'侦测到岩芯卫护甲偏厚，不妨在编排栏里把霜印和紫电配在一起打超导碎甲。' },
+        { id:'1-3', label:'1-3 孤碑遇袭', type:'skirmish', duration:20, targetKills:10, refractCrystals:2, objective:'开启道具共鸣护持残破信标（击中星晶可折射元素波纹）',
+          enemies:['wisp','golem','bat'], comm:'石碑残响逐渐清晰起来，接收阵列里截获了半句残诗「星沉万籁绝」。' },
+        { id:'1-4', label:'1-4 守望星核', type:'boss', duration:55, bossName:'碎岩守望者', bossHp:2200, objective:'击败「碎岩守望者」收拢残诗信标',
+          enemies:['wisp','golem'], comm:'前哨守望星核已经苏醒，留意它在不同阶段切换护印与召唤，击破后即可收拢下一段频点。' },
       ],
     },
     {
@@ -763,7 +763,7 @@
       clueReward:{
         freq:'FREQ // LACUS · 03',
         verse:'星沉万籁绝，断句照幽明。 / 下站：冻湖不语雷先动，＿＿＿＿＿＿＿。',
-        note:'沉默阵列补齐了「断句照幽明」，并将脉冲指向冰雷湖界。',
+        note:'中继台的盲音停稳之后，接着吐出了下半句「断句照幽明」，随后主天线偏转方向，把信号指向前方的液氦星湖。',
       },
       prebuild:{
         frames:[
@@ -780,21 +780,21 @@
       },
       nodes:[
         { id:'2-1', label:'2-1 外阵脉冲', type:'skirmish', duration:22, targetKills:12, objective:'肃清外围游离体与中继棱（12 击坠）',
-          enemies:['wisp','mote','relay'], comm:'Sputnik-15 中继群仍在回放旧联邦暗语：“Noli silere.”' },
-        { id:'2-2', label:'2-2 唤醒双极台', type:'beacon_ch2', duration:28, objective:'充能唤醒折损中继台（靠近并以元素击破护壳）',
-          enemies:['mote','relay','comet'], comm:'中继台接收律令脉冲，即将析出完整五言残诗……' },
+          enemies:['wisp','mote','relay'], comm:'这里的 Sputnik-15 天线一直在断断续续地往外发着短脉冲，来回重复的都是同一句拉丁短语：“Noli silere.”' },
+        { id:'2-2', label:'2-2 唤醒双极台', type:'beacon_ch2', duration:45, spawnMul:0.25, refractCrystals:2, objective:'靠近 3 枚暗语浮标停留读字，并用三种不同元素各轻触一次中继台完成校频',
+          enemies:['mote','relay'], comm:'把船靠向这座受损的中继台时，原本单调的静电底噪里慢慢混进了一点别的动静，听起来像是半句还没发完的五言。' },
         { id:'2-3', label:'2-3 彗迹袭扰', type:'skirmish', duration:22, targetKills:12, objective:'拦截高速「彗迹体」群袭（12 击坠）',
-          enemies:['comet','bat','relay'], comm:'高速冰晶碎屑涌入，建议挂设汐盾或逻辑门保命！' },
-        { id:'2-4', label:'2-4 沉钟守印', type:'boss', duration:40, bossName:'沉钟守印', bossHp:600, objective:'击溃「沉钟守印」，夺回脉冲坐标',
-          enemies:['relay','comet','wisp'], comm:'沉钟星核降临——用跨元素反应撕开其静默壁垒！' },
+          enemies:['comet','bat','relay'], comm:'星尘里卷来了一批高速移动的冰晶碎块，撞击频率比前面高出不少，手头要是有护盾或者逻辑门词条，不妨先挂上去撑着。' },
+        { id:'2-4', label:'2-4 沉钟守印', type:'boss', duration:55, bossName:'沉钟守印', bossHp:2400, objective:'击溃「沉钟守印」，夺回脉冲坐标',
+          enemies:['relay','comet','wisp'], comm:'阵列中央那座钟形星核苏醒了，单色弹道打在它外壳上几乎只留白点，得靠两种不同元素碰在一起才能打穿这层防线。' },
       ],
     },
     {
       id:'stage_3', vol:1, order:3,
       title:'第三章 · 霜雷交界带',
-      subtitle:'B+ 旗舰章节：激活三象五行校准圣柱，以增幅塔阵迎战双生星核',
+      subtitle:'星湖冰面上冻着三座五行校准柱，只要按顺序把它们逐个点亮，这几座圣柱就会留在场上替你压阵。',
       latin:'Lacus calibratus.',
-      biomeIndex:5, duration:105, bossHpMul:1.18, spawnMul:1.18, rewardEmblems:38,
+      biomeIndex:5, duration:105, bossHpMul:1.15, spawnMul:1.18, rewardEmblems:38,
       anomaly:'霜雷对流：寒霜与紫电框充能速率 +15%，敌速 +10%',
       verse:'冻湖不语雷先动，千顷寒波应律鸣。',
       bossTitle:'冰雷双生核',
@@ -802,7 +802,7 @@
       clueReward:{
         freq:'FREQ // RIMA · 04',
         verse:'冻湖不语雷先动，千顷寒波应律鸣。 / 下站：裂渊焚旧轨兮，＿＿＿＿＿＿？',
-        note:'三柱依序共鸣刹那，冻湖共振出余烬裂隙传来的楚辞问句。',
+        note:'三柱依序共鸣之后，冰面下传回了来自余烬裂隙的楚辞问句。',
       },
       prebuild:{
         frames:[
@@ -821,12 +821,12 @@
       nodes:[
         { id:'3-1', label:'3-1 冻湖试探', type:'skirmish', duration:22, targetKills:14, objective:'穿透霜雷前锋潮（14 击坠）',
           enemies:['wisp','comet','archer'], comm:'驶入液氦星湖——前方侦测到三座巨型「五行校准圣柱」。' },
-        { id:'3-2', label:'3-2 五行圣柱阵', type:'pillars_ch3', duration:60, objective:'依「霜 → 雷 → 汐」点亮三圣柱（柱旁有对应晶簇可采集），再以「超导碎甲」击破核心冰壳',
-          enemies:['wisp','mote'], comm:'提示：靠近晶簇即获对应元素护充脉冲，按「霜→雷→汐」激活可避开乱序！' },
+        { id:'3-2', label:'3-2 五行圣柱阵', type:'pillars_ch3', duration:60, refractCrystals:2, objective:'依「霜 → 雷 → 汐」点亮三圣柱（柱旁有对应晶簇可采集），再以「超导碎甲」击破核心冰壳',
+          enemies:['wisp','mote'], comm:'靠近圣柱旁的晶簇就能取得对应元素脉冲，按「霜、雷、汐」顺序点亮就不会触发复位。' },
         { id:'3-3', label:'3-3 律柱护航战', type:'towers_ch3', duration:26, targetKills:16, objective:'击退 16 敌并可攻击己方脉冲柱引动全场缓速/电链/护盾支援',
-          enemies:['comet','bat','archer','golem'], comm:'校准成功的圣柱将化为战场炮台！打中对应柱即可释放全局波动。' },
-        { id:'3-4', label:'3-4 冰雷双生核', type:'boss', duration:45, bossName:'冰雷双生核', bossHp:900, objective:'击坠湖心「冰雷双生核」',
-          enemies:['comet','archer','golem'], comm:'双生星核现身！圣柱仍在原地助阵。' },
+          enemies:['comet','bat','archer','golem'], comm:'校准完成的圣柱已经转为己方支援阵列，需要时击打对应柱体就能放出辅助波纹。' },
+        { id:'3-4', label:'3-4 冰雷双生核', type:'boss', duration:60, bossName:'冰雷双生核', bossHp:2800, objective:'击坠湖心「冰雷双生核」',
+          enemies:['comet','archer','golem'], comm:'湖心的双生星核升起来了，旁边的圣柱还在原地待命，随时可以借力。' },
       ],
     },
     {
@@ -842,7 +842,7 @@
       clueReward:{
         freq:'FREQ // CORONA · 05',
         verse:'裂渊焚旧轨兮，岂无舟以继长明？ — Cineres facti sunt pharus.',
-        note:'余烬不是毁灭，殿后舰把自身焚成了后世导航的灯标。',
+        note:'殿后护航舰把炉芯烧空在裂隙里，留下的余热成了后来航船辨认方向的灯标。',
       },
       prebuild:{
         frames:[
@@ -859,13 +859,13 @@
       },
       nodes:[
         { id:'4-1', label:'4-1 裂隙外廊', type:'skirmish', duration:22, targetKills:15, objective:'肃清裂隙突进群（15 击坠）',
-          enemies:['lancer','archer','bat'], comm:'跃迁电容受引力激荡加快 20%，善用短冷跃迁躲避火线！' },
-        { id:'4-2', label:'4-2 烛龙七号黑匣', type:'blackbox_ch4', duration:45, objective:'检视百年殿后残骸并施加「余烬 / 太曜」损伤融化寒封外甲',
-          enemies:['wisp','lancer'], comm:'侦测到第 17 次迁徙时期的古老识别码——「烛龙七号」。' },
+          enemies:['lancer','archer','bat'], comm:'引力潮让跃迁电容恢复得比平时更快，遇到密集弹线可以多用短距冲刺避开。' },
+        { id:'4-2', label:'4-2 烛龙七号黑匣', type:'blackbox_ch4', duration:45, objective:'检视殿后残骸并施加「余烬 / 太曜」损伤融化寒封外甲',
+          enemies:['wisp','lancer'], comm:'前方漂着一具旧联邦残骸，识别码对应的是第 17 次迁徙时期的护航舰「烛龙七号」。' },
         { id:'4-3', label:'4-3 热浪引力廊道', type:'thermal_ch4', duration:28, targetKills:16, objective:'在周期扫过的炽热引力波间穿行击坠 16 敌（靠近红带请空格跃迁）',
-          enemies:['lancer','colossus','archer'], comm:'前方引力热波周期横扫！跃迁无敌帧可毫发无伤穿过热浪。' },
-        { id:'4-4', label:'4-4 裂隙焚核', type:'boss', duration:48, bossName:'裂隙焚核·殿后巨像', bossHp:1000, objective:'击坠忠于旧命百年的「殿后自律巨像」',
-          enemies:['lancer','colossus'], comm:'老兵仍守着自毁的闸门……送它一场体面的谢幕吧。' },
+          enemies:['lancer','colossus','archer'], comm:'廊道里有热波定时横扫，靠近红带时按下跃迁就能借无敌帧穿过去。' },
+        { id:'4-4', label:'4-4 裂隙焚核', type:'boss', duration:60, bossName:'裂隙焚核·殿后巨像', bossHp:3200, objective:'击坠仍守着外闸的「殿后自律巨像」',
+          enemies:['lancer','colossus'], comm:'这具自律巨像还按旧指令死守着闸门，需要击破它才能拿到通往遗诏殿的航点。' },
       ],
     },
     {
@@ -880,8 +880,8 @@
       unlockHint:'锻成「出港星钥」，定位外缘零号星门',
       clueReward:{
         freq:'FREQ // LIMEN · 06',
-        verse:'五行相生灭，长夜自此明。——「出港星钥」锻成。',
-        note:'典律官将三百年积攒的星火钥匙交还于你：前方再往外，就是星门。',
+        verse:'五行相生灭，长夜自此明。',
+        note:'核验结束后，典律官交出了通往外缘星门的出港星钥。',
       },
       prebuild:{
         frames:[
@@ -900,29 +900,29 @@
       },
       nodes:[
         { id:'5-1', label:'5-1 长阶肃清', type:'skirmish', duration:24, targetKills:18, objective:'以三框底盘击溃禁卫（18 击坠）',
-          enemies:['colossus','archer','wraith'], comm:'遗诏殿三框成型底座全线就绪！随时可按 E 改写或补入新词条。' },
+          enemies:['colossus','archer','wraith'], comm:'三条预配航律框已经全部接入，随时可以按 E 调整词条顺序。' },
         { id:'5-2', label:'5-2 典律试炼石碑', type:'trial_ch5', duration:45, objective:'拜谒「典律官」并在试炼中触发至少 6 次五行共鸣锻成出港星钥',
-          enemies:['wisp','golem','relay','lancer'], comm:'典律官在静滞场内等待执律者检验五行通晓之能……' },
+          enemies:['wisp','golem','relay','lancer'], comm:'前方的静滞场里停着典律官石碑，靠近后可以开始五行共鸣核验。' },
         { id:'5-3', label:'5-3 圣殿夹击', type:'skirmish', duration:26, targetKills:18, objective:'压制「巨构体」与「回声群」联合防线（18 击坠）',
-          enemies:['colossus','wraith','lancer'], comm:'星钥共鸣招来殿内重兵！利用复合反应碾压前线。' },
-        { id:'5-4', label:'5-4 太初典律者', type:'boss', duration:50, bossName:'太初典律者', bossHp:1200, objective:'正面胜过「太初典律者」获得出港执照',
-          enemies:['colossus','wraith'], comm:'总执律星核降临——“以己所织之句，胜过旧制死律！”' },
+          enemies:['colossus','wraith','lancer'], comm:'共鸣信号引来了殿内的重甲守卫，建议多用复合反应清理前排。' },
+        { id:'5-4', label:'5-4 太初典律者', type:'boss', duration:65, bossName:'太初典律者', bossHp:3800, objective:'击败「太初典律者」获得出港执照',
+          enemies:['colossus','wraith'], comm:'总执律星核降临了，用你编好的三框组合正面拆解它的多段防线。' },
       ],
     },
     {
       id:'stage_6', vol:1, order:6,
       title:'第六章 · 外缘星门',
-      subtitle:'撞破「动态适应膜」与「动态双锁柱」，经由 A16 自动降落零号黄旗礁',
+      subtitle:'穿过带有动态适应膜的守卫防线，在零号出港礁缓缓停泊',
       latin:'Portae patent.',
       biomeIndex:0, duration:140, bossHpMul:1.20, spawnMul:1.45, rewardEmblems:85,
       anomaly:'静默封环反制：敌群附「动态适应膜」，硬套死定式将被大幅减伤！',
       verse:'Portae patent. —— 星门已开，前方再无既定航标。',
       bossTitle:'零号守门核',
-      unlockHint:'全卷破关！正式开启【无尽漂流】并标定第二星卷《悬臂之外》',
+      unlockHint:'全卷破关，开启【无尽漂流】并标定第二星卷《悬臂之外》',
       clueReward:{
         freq:'FREQ // APERTA · VOL. II',
         verse:'Portae patent. —— 星门已开，前方再无既定航标。',
-        note:'零号出港礁上飘起那面 Android 16 黄色着陆旗——第一星卷完，真正的星海才刚开始。',
+        note:'等飞船在礁石上停稳，船外升起了一面旧联邦制式的黄色标旗，四周也随之安静下来，星门外面是一整片还没来得及标定坐标的深空。',
       },
       prebuild:{
         frames:[
@@ -944,15 +944,15 @@
       },
       nodes:[
         { id:'6-1', label:'6-1 动态适应膜', type:'adaptive_ch6', duration:28, targetKills:18, objective:'连续单元素将被敌方「适应膜」减伤 72%，换用双元素/副效果破除 18 敌',
-          enemies:['colossus','wraith','archer','lancer'], comm:'警告！星门守卫搭载「动态适应膜」——请按 E 混装「双律并行 / 声东击西」破之！' },
+          enemies:['colossus','wraith','archer','lancer'], comm:'星门守卫带有动态适应膜，单一元素连打会被减伤，按 E 混装双律并行或声东击西就能打穿。' },
         { id:'6-2', label:'6-2 动态双锁柱', type:'duallock_ch6', duration:55, objective:'双锁柱已反锁你当前首选元素，请按 E 切换异相副效果或新元素击破双锁柱',
-          enemies:['wisp','relay','archer'], comm:'动态双锁柱侦测了你的死定式！必须临场改写航律方可解锁。' },
+          enemies:['wisp','relay','archer'], comm:'这两根双锁柱会针对你最常用的元素锁死抗性，需要临场换一种副效果或元素破开。' },
         { id:'6-3', label:'6-3 撞门冲关', type:'skirmish', duration:28, targetKills:22, objective:'穿越十族全编队合围（22 击坠）',
-          enemies:['wisp','comet','relay','archer','lancer','colossus','wraith'], comm:'外缘星门闸口就在前方！全框共振压上，杀穿最后这道封环！' },
-        { id:'6-4', label:'6-4 零号守门核', type:'boss', duration:55, bossName:'零号守门核', bossHp:1400, objective:'击败「零号守门核」，轰开外缘星门！',
-          enemies:['colossus','wraith','lancer'], comm:'「星门外无定轨，你确定要离开藩篱？」——以断句作答吧！' },
-        { id:'6-5', label:'6-5 零号出港礁', type:'epilogue_ch6', duration:12, objective:'---- AUTOPILOT ENGAGED ---- 正在制动降落零号出港礁黄旗锚点…',
-          enemies:[], comm:'Portae patent. 自动巡航接管姿态调整，准备轻触黄旗礁台着陆！' },
+          enemies:['wisp','comet','relay','archer','lancer','colossus','wraith'], comm:'外缘星门闸口就在前方，全编队已经压上来了，清开这一段就能直面守门核。' },
+        { id:'6-4', label:'6-4 零号守门核', type:'boss', duration:70, bossName:'零号守门核', bossHp:4400, objective:'击败「零号守门核」，打开外缘星门',
+          enemies:['colossus','wraith','lancer'], comm:'零号守门核挡在闸门中央，留意它的两轮分段护印切换，稳住走位慢慢拆解。' },
+        { id:'6-5', label:'6-5 零号出港礁', type:'epilogue_ch6', duration:12, objective:'正在自动制动并靠泊零号出港礁黄旗锚点…',
+          enemies:[], comm:'自动巡航已接管姿态，飞船正在沿轨道缓慢靠近零号出港礁。' },
       ],
     },
 
@@ -971,7 +971,7 @@
       clueReward:{
         freq:'VOL. II // FRAGMENTA · 07',
         verse:'散简浮沧海，孤舟缓缓收。—— 昔人游记残卷合编毕。',
-        note:'三座旧迁徙舰队断句浮标再度连缀，原来先驱也曾在此缓行观星。',
+        note:'三座旧迁徙舰队的断句浮标重新连缀起来，里面记着前人在这里缓行观星的片断。',
       },
       prebuild:{
         frames:[
@@ -986,18 +986,20 @@
       },
       nodes:[
         { id:'7-1', label:'7-1 入景 · 星海拾贝', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:45,
+          rumorBeacons:[{ id:'rm_7_1', label:'流言残标·拾遗舟影', clue:'前人日志提到：第八章双语灯塔下藏有一段汉唐星表残注。' }],
           objective:'靠近 3 座发光断句浮标停留 1.6s 读碑拾遗（满格亮起停泊浮标，可赏完景再启航）',
           enemies:['collector','wisp'],
-          comm:'【舰载中枢】：“外部无敌对锁定。`bgm_vol2` 已并入听音室——请开启代舵或漫步靠近前方歪斜的残句浮标吧。”' },
+          comm:'周围没有敌对锁定信号，听音室已切入外环慢行频段，可以开启代舵或者慢慢靠近前方的残句浮标。' },
         { id:'7-2', label:'7-2 品机 · 合铸旧诗', type:'explore', exploreKind:'verse_craft', exploreGoal:2, stayGate:true, duration:45,
+          refractCrystals:2, formChallenge:{ forms:['jiju','huiwen','wuyan'], clueId:'form_lore_jiju', title:'先驱札记 · 集句拾遗', note:'以百家断简拼成新意，旧联邦档案官最爱在停泊间隙互相题赠集句。' },
           objective:'以至少 2 种不同体式律令合鸣（如《旧诗新铸》×《静水浮光》），校验旧碑星弦',
           enemies:['collector','mote'],
-          comm:'【主角 · 航志随笔】：“把封环里拾过的诗句拆开再拼，读起来反倒多了一股游子的从容。”' },
+          comm:'把封环里拾过的诗句拆开再拼成新行，航道边的旧碑会跟着这段节奏发出回应。' },
         { id:'7-3', label:'7-3 定锚 · 残舟闲话', type:'explore', exploreKind:'duel_poise', exploreGoal:3, stayGate:true, duration:50,
           bossName:'旧志泊锚守影', bossHp:900,
           objective:'温雅拆招破除守影三重旧韵印（3/3 印即获停泊定锚资格）',
           enemies:['collector','mirror_guard'],
-          comm:'古老泊锚石碑降下仪仗试手——不急着压血，循序破除三枚印记即可泊舟定锚。' },
+          comm:'古老泊锚石碑降下仪仗试手，不急着压血，循序破除三枚印记就可以泊舟定锚。' },
       ],
     },
     {
@@ -1014,7 +1016,7 @@
       clueReward:{
         freq:'VOL. II // ASTRA · 08',
         verse:'一灯汉阙垂星影，半卷拉丁记旧程。—— Ad astra lente.',
-        note:'汉唐星表与拉丁纪年终于在黄铜浑仪上刻出同一道经纬弧线。',
+        note:'汉唐星表与拉丁纪年在黄铜浑仪上刻出了同一道经纬弧线。',
       },
       prebuild:{
         frames:[
@@ -1029,18 +1031,20 @@
       },
       nodes:[
         { id:'8-1', label:'8-1 入景 · 双语灯塔', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:45,
+          rumorBeacons:[{ id:'rm_8_1', label:'流言残标·浑仪铜刻', clue:'铜环背面小字：“向回声谷深处放一道慢波，三息后自会听见昔人回音。”' }],
           objective:'靠近 3 座汉/拉双语方位信标完成天文历校准扫描',
           enemies:['collector','relay'],
-          comm:'一座古天文台的铜制环架在真空中缓慢自转，刻着 “Ad astra lente. —— 赴星不疾”。' },
+          comm:'一座古天文台的铜制环架在真空中缓慢自转，上面刻着 “Ad astra lente. —— 赴星不疾”。' },
         { id:'8-2', label:'8-2 品机 · 浑仪校频', type:'explore', exploreKind:'verse_craft', exploreGoal:3, stayGate:true, duration:48,
+          formChallenge:{ forms:['polyglot','log','qiyan'], clueId:'form_lore_polyglot', title:'先驱札记 · 双碑校历', note:'汉唐星表配拉丁短箴，是观星台值夜官跨代校准经纬的暗号。' },
           objective:'累计激活 3 次「双语碑铭 / 星芒暴击」共鸣点亮浑仪星灯',
           enemies:['mirror_guard','collector'],
-          comm:'随时可点开右上「织律」微调算子，或切往「星象」为这片星标域换一盘色板。' },
+          comm:'随时可以打开「织律」微调算子，或者切到「星象」给这片星标域换一盘色板。' },
         { id:'8-3', label:'8-3 定锚 · 浑仪守台', type:'explore', exploreKind:'duel_poise', exploreGoal:3, stayGate:true, duration:52,
           bossName:'浑仪校时星核', bossHp:1050,
           objective:'破解浑仪星核三重时计环印完成定锚（可停泊聆听《璇玑拾遗》）',
           enemies:['mirror_guard','relay'],
-          comm:'黄铜星象仪齿轮逐一咬合——从容拆解三重环印，莫负这台千载未停的天文钟。' },
+          comm:'黄铜星象仪的齿轮逐一咬合起来，从容拆解三重环印即可停泊听音。' },
       ],
     },
     {
@@ -1072,18 +1076,20 @@
       },
       nodes:[
         { id:'9-1', label:'9-1 入景 · 谷壁听音', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:45,
+          refractCrystals:2,
+          rumorBeacons:[{ id:'rm_9_1', label:'流言残标·谷鸣旧谱', clue:'石壁残留一段古琴泛音，似乎指向第十章止水渊的无字石碑。' }],
           objective:'靠近 3 座重韵回声柱停留拾音，捕获昔日舰队的合唱残波',
           enemies:['collector','wraith'],
           comm:'驶入幽深回声谷，连引擎的细微振弦都被崖壁绵长地折返三声。' },
         { id:'9-2', label:'9-2 品机 · 隔时合唱', type:'explore', exploreKind:'harmony', exploreGoal:3, stayGate:true, duration:48,
           objective:'以慢火候残留与异相触发 3 次跨元素和声反应（可赏味慢煮茶相变）',
           enemies:['wraith','collector'],
-          comm:'提示：使用「余韵未绝」与「细水长流」让残留多留片刻，折返即可叠出合唱！' },
+          comm:'不妨挂上「余韵未绝」与「细水长流」，让残留微域多留片刻，折返时更容易叠出合唱。' },
         { id:'9-3', label:'9-3 定锚 · 谷鸣和音', type:'explore', exploreKind:'duel_poise', exploreGoal:3, stayGate:true, duration:52,
           bossName:'重韵谷鸣星灵', bossHp:1150,
           objective:'以重韵合奏破除谷鸣星灵三重 echo 护印，泊岸留声',
           enemies:['wraith','mirror_guard'],
-          comm:'峡谷主旋律由《止水重韵》接棒——随拍缓行，破开三印即得自由停泊。' },
+          comm:'峡谷回声逐渐合拢成一段长乐，跟着节拍缓行破开三印就能自由停泊。' },
       ],
     },
     {
@@ -1100,7 +1106,7 @@
       clueReward:{
         freq:'VOL. II // SILENTIUM · 10',
         verse:'万籁收弦处，澄潭照太清。—— 息鼓即真声。',
-        note:'原来不需要密集弹幕也能在星海安身；一纸《止水铭》便足以照见澄清星影。',
+        note:'收起密集弹幕以后，一纸《止水铭》便照出了澄清的星影。',
       },
       prebuild:{
         frames:[
@@ -1115,18 +1121,19 @@
       },
       nodes:[
         { id:'10-1', label:'10-1 入景 · 澄潭收弦', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:45,
+          rumorBeacons:[{ id:'rm_10_1', label:'流言残标·止水茶候', clue:'碑阴刻着茶诀：“有求皆为渡，无欲即星河。”' }],
           objective:'保持低速轻滑靠近 3 座无字止水碑完成静默校时',
           enemies:['mirror_guard','collector'],
-          comm:'此处弹幕稀疏，唯有《止水重韵》管钟长鸣——请按静水节奏缓缓靠碑。' },
+          comm:'这片空域里只有箫声与筝音缓缓荡开，可以放慢速度挨个靠近三座止水碑。' },
         { id:'10-2', label:'10-2 品机 · 止水煮茶', type:'explore', exploreKind:'harmony', exploreGoal:3, stayGate:true, duration:48,
           objective:'通过「偈颂/护盾」或相变微火积聚调谐 3 次热候谐波',
           enemies:['mirror_guard'],
-          comm:'无字静默区内《止水铭》威力倍增，每道波纹都带着温润静水之息。' },
+          comm:'无字静默区会放大《止水铭》的波纹，每次起浪都比平时更加绵长。' },
         { id:'10-3', label:'10-3 定锚 · 太清定钟', type:'explore', exploreKind:'duel_poise', exploreGoal:3, stayGate:true, duration:52,
           bossName:'澄潭静守星碑', bossHp:1250,
           objective:'以静默波纹感化澄潭静守星碑三重护印（达成后可静坐久停）',
           enemies:['mirror_guard','collector'],
-          comm:'「无字非无律，息鼓即真声。」—— 静静贴近碑影完成最后三次共鸣即可。' },
+          comm:'「无字非无律，息鼓即真声。」静静贴近碑影完成最后三次共鸣即可。' },
       ],
     },
     {
@@ -1158,10 +1165,13 @@
       },
       nodes:[
         { id:'11-1', label:'11-1 入景 · 水镜映星', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:45,
+          refractCrystals:2,
+          rumorBeacons:[{ id:'rm_11_1', label:'流言残标·倒影星枰', clue:'水镜尽头有一枚未落之子，指向自由原的乐府古亭。' }],
           objective:'巡游水镜静海靠近 3 座倒影星枰完成镜像测绘',
           enemies:['mirror_guard','collector'],
           comm:'镜面之下还映着另一片对称星空；「镜澜卫」正沿着星枰格线缓缓踱步。' },
         { id:'11-2', label:'11-2 品机 · 顺逆切态', type:'explore', exploreKind:'verse_craft', exploreGoal:3, stayGate:true, duration:48,
+          formChallenge:{ forms:['huiwen','cipai','xiaoling'], clueId:'form_lore_huiwen', title:'先驱札记 · 璇玑镜像', note:'正读破雾、反读守舟，古时巡航手常借回文校验飞船双舵对称度。' },
           objective:'在走动与静停间施放回文或不同体式律令累计 3 轮切态棋步',
           enemies:['mirror_guard','archer'],
           comm:'高速顺读破阵、停泊逆读消弹回盾——这盘慢棋正教你进退之间的韵脚。' },
@@ -1169,24 +1179,24 @@
           bossName:'璇玑镜秤棋枢', bossHp:1400,
           objective:'拆解璇玑镜秤棋枢三重水镜印（满格可留赏卡农双声道乐章）',
           enemies:['mirror_guard','wraith'],
-          comm:'棋枢最后三着已明，举舟落子之间，《璇玑拾遗》正清亮收束。' },
+          comm:'棋枢最后三着已经清晰，按自己的节奏顺逆切换着拆开即可。' },
       ],
     },
     {
       id:'stage_12', vol:2, order:12,
       title:'第十二章 · 自由原',
-      subtitle:'逆格律长原：十二体式全线解禁，纵笔挥毫写完属于你的长卷',
+      subtitle:'逆格律长原：十二体式全部开放，自由排布你的长卷',
       latin:'Ultra metrum, infinita carmina.',
       biomeIndex:3, duration:105, bossHpMul:0.95, spawnMul:0.52, rewardEmblems:68,
       sectorMotif:'anti_meter', slowHeatMul:0.80, calmAggroMul:0.70,
-      anomaly:'悬臂·逆格律扇区：切换不同诗律体式威力跃升 ×1.22！万象体裁全线绽放',
+      anomaly:'悬臂·逆格律扇区：切换不同诗律体式威力跃升 ×1.22',
       verse:'莫以平仄拘野马，且将星海作长卷。',
       bossTitle:'长卷无界星灵',
-      unlockHint:'圆满《悬臂之外》全六章慢旅，铭刻无界长卷旅人尊号！',
+      unlockHint:'完成《悬臂之外》六章慢旅，铭刻无界长卷旅人尊号',
       clueReward:{
         freq:'VOL. II // LIBERTAS · 12',
         verse:'莫以平仄拘野马，且将星海作长卷。—— 十二星章游历毕。',
-        note:'封环已远，格律已化为羽翼；从此无论快旅慢游，整片悬臂皆可题诗。',
+        note:'封环已经远去，十二种体式都可以随心拼写在这片悬臂上。',
       },
       prebuild:{
         frames:[
@@ -1203,18 +1213,20 @@
       },
       nodes:[
         { id:'12-1', label:'12-1 入景 · 长原解缰', type:'explore', exploreKind:'gather', exploreGoal:3, stayGate:true, duration:46,
+          rumorBeacons:[{ id:'rm_12_1', label:'流言残标·无界题壁', clue:'长原石壁空着半幅，留待每位旅人写下自己的赴星之句。' }],
           objective:'踏过 3 座自由长原碑亭拾取乐府与赋体残墨',
           enemies:['collector','mirror_guard'],
-          comm:'踏入《自由原》，一切五言七言格律拘束悉数融化——前方海阔凭舟跃！' },
+          comm:'踏入自由原后，格律限制已经放开，可以按自己喜欢的节奏游逛。' },
         { id:'12-2', label:'12-2 品机 · 十二韵和鸣', type:'explore', exploreKind:'verse_craft', exploreGoal:4, stayGate:true, duration:52,
+          formChallenge:{ forms:['yuefu','fu','sao','dingzhen'], clueId:'form_lore_yuefu', title:'先驱札记 · 长原行歌', note:'脱离封环之后，古调新腔皆为羽翼；心至所之，便是长卷。' },
           objective:'交替切换至少 3 种体式或触发 4 次「逆格律切换加成」与五行相变',
           enemies:['collector','wraith','mirror_guard'],
-          comm:'换一首体式便亮一分星彩！在三框间自由拼凑乐府、楚辞、大赋、藏头与电报吧。' },
+          comm:'轮换不同体式可以点亮更多星彩，不妨在三框间自由混搭乐府、楚辞、大赋、藏头与电报。' },
         { id:'12-3', label:'12-3 定锚 · 长卷终章', type:'explore', exploreKind:'duel_poise', exploreGoal:3, stayGate:true, duration:58,
           bossName:'长卷无界星灵', bossHp:1600,
-          objective:'以己之千秋长卷胜过长卷无界星灵三重护印，留名自由原！',
+          objective:'以己之长卷破除长卷无界星灵三重护印，留名自由原',
           enemies:['mirror_guard','collector','wraith'],
-          comm:'不必问归期几万里——且在此间停泊尽兴，再赴无界星辰。' },
+          comm:'不必急着赶路，在这里停泊听完一曲再继续往外飞就行。' },
       ],
     },
   ];
@@ -1267,8 +1279,8 @@
   const QUICK_PRESETS = [
     {
       id: 'qp_superconduct',
-      title: '霜雷超导流（破甲群爆）',
-      tag: '新人稳健首选',
+      title: '霜雷超导',
+      tag: '霜 · 雷',
       cond: '每隔片刻',
       branch: '若带印记则引爆',
       mods: ['电光石火 (雷)', '凝霜附魔 (霜)'],
@@ -1277,12 +1289,12 @@
       segments: '3 段',
       reaction: '霜 × 雷 = 超导碎甲 (+30% 易伤)',
       color: '#7FE3F5',
-      playstyle: '先铺「霜印」，再用惊雷引爆场上全数印记并推动其他框充能，破甲兼高频控场！',
+      playstyle: '先铺霜印，再用雷律引爆场上印记并推进相邻框充能，适合破甲与控场。',
     },
     {
       id: 'qp_improv',
-      title: '双律应变流（破适应膜）',
-      tag: '第六章必学变招',
+      title: '双律应变',
+      tag: '破适应膜',
       cond: '光束命中',
       branch: '双律并行真门',
       mods: ['声东击西 (雷)', '随机应变 (曜)'],
@@ -1291,12 +1303,12 @@
       segments: '3 段',
       reaction: '霜 × 烬 = 寒热爆裂 / 霜 × 雷 = 超导碎甲',
       color: '#FF9A62',
-      playstyle: '每段并列释放主副不同元素，令「动态适应膜」无法适应单相，兼享随机应变叠伤！',
+      playstyle: '主效和副效各带一种元素，每轮交替打出，用来压制第六章的适应膜减伤。',
     },
     {
       id: 'qp_autopilot',
-      title: '星轨代舵流（A16 自动巡航）',
-      tag: '隐藏巡航彩蛋',
+      title: '星轨代舵',
+      tag: '巡航 · 曜',
       cond: '星域巡航',
       branch: '若高速巡航则连射',
       mods: ['众星捧月 (曜)', '一气呵成'],
@@ -1305,12 +1317,12 @@
       segments: '3 段',
       reaction: '汐 × 曜 = 月潮回响 + 唤醒 AUTOPILOT',
       color: '#66DFB8',
-      playstyle: '同时满足「巡航/星轨/远航」诗律共鸣可自动呼出 A16 代舵巡航绕轨避弹；触碰方向键或摇杆立刻手动接管！',
+      playstyle: '凑齐巡航诗律共鸣可唤出自动代舵绕轨避弹，触碰方向键或摇杆立刻手动接管。',
     },
     {
       id: 'qp_huiwen',
-      title: '璇玑回文双态流（动静切律）',
-      tag: '回文/小令协同',
+      title: '璇玑双态',
+      tag: '回文 · 小令',
       cond: '星域巡航',
       branch: '若高速巡航则连射',
       mods: ['连珠妙语 (汐)', '镜花水月 (霜)'],
@@ -1319,12 +1331,12 @@
       segments: '3 段',
       reaction: '汐 × 霜 = 冻潮滞域 / 霜 × 烬 = 寒热爆裂',
       color: '#7CECE0',
-      playstyle: '跑位时回文顺读倾泻 5 道潮刃，停步时逆读清弹吸怪回盾，叠加小令上下片自循环寒热！',
+      playstyle: '跑位时回文顺读发射 5 道潮刃，停步时逆读清弹聚敌并回盾，兼顾小令寒热切换。',
     },
     {
       id: 'qp_dingzhen_fu',
-      title: '顶真赋体滚雪球流（扩容终极）',
-      tag: '赋体/顶真联动',
+      title: '连环叠韵',
+      tag: '顶真 · 赋体',
       cond: '元素反应',
       branch: '双律并行真门',
       mods: ['水到渠成 (汐)', '随机应变 (曜)'],
@@ -1333,12 +1345,12 @@
       segments: '4 段',
       reaction: '汐 × 雷 = 感电导流（全框连推）',
       color: '#C9A7FF',
-      playstyle: '框内越扩槽大荒星赋威力越宏，搭配顶真与水到渠成让相邻航律框彼此互推永动！',
+      playstyle: '框内扩槽越多大荒星赋收益越高，配合顶真与水到渠成持续推进相邻航律框充能。',
     },
     {
       id: 'qp_gatha_log',
-      title: '碑铭电报无字保命流（零遮挡）',
-      tag: '静默星区首选',
+      title: '静默巡航',
+      tag: '偈颂 · 电报',
       cond: '每隔片刻',
       branch: '若满盾强攻否则护主',
       mods: ['移花接木 (汐)', '画龙点睛 (曜)'],
@@ -1347,7 +1359,7 @@
       segments: '3 段',
       reaction: '霜 × 雷 = 超导碎甲 / 霜 × 曜 = 霜星折光',
       color: '#B4DCFF',
-      playstyle: '无言静默偈不吐干扰弹幕却高速回盾回血，末段再借 X-17 电报点名雷击全屏高危星核！',
+      playstyle: '无言静默偈不产生高频弹幕并持续回盾回血，末段再用 X-17 电报点名雷击高危星核。',
     },
   ];
 
@@ -1369,6 +1381,52 @@
     insignia: { id:'insignia', cls:'font-insignia',  label:'舰徽序号 · 昭源环方 / 可变拉丁轴', preset:'combat' },
     stele:    { id:'stele',    cls:'font-stele',     label:'碑铭勒石 · 思源宋体可变轴 / 凝重刻字', preset:'settle' },
     archive:  { id:'archive',  cls:'font-archive',   label:'断简手记 · 京华老宋体 / 楷韵笺注', preset:'hub' },
+  };
+
+  /* T6 整套可变字体矩阵方案（D 层二创设定 · 一次切换刷新全部 6 大作用域，恒维持秩序层级） */
+  const FONT_SUITES = {
+    standard: {
+      id: 'standard',
+      name: '星墟标准矩阵',
+      tag: '默认 · 均衡梯度',
+      desc: 'HUD 紧凑锐利、诗题舒展圆润、正文轻盈久读、勒石凝重端严。',
+      scopes: {
+        hub:    { wght:520, wdth:102, rond:60 },
+        combat: { wght:620, wdth:96,  rond:25 },
+        codex:  { wght:440, wdth:100, rond:40 },
+        verse:  { wght:580, wdth:98,  rond:70 },
+        settle: { wght:680, wdth:94,  rond:15 },
+        mono:   { wght:500, wdth:92,  rond:0  },
+      },
+    },
+    stele_heavy: {
+      id: 'stele_heavy',
+      name: '碑铭重刻矩阵',
+      tag: '凝重 · 收窄字宽',
+      desc: '整套字重上抬一档、收窄字宽并压低圆角，呈现古碑金石刻痕感。',
+      scopes: {
+        hub:    { wght:600, wdth:96,  rond:28 },
+        combat: { wght:700, wdth:91,  rond:10 },
+        codex:  { wght:510, wdth:95,  rond:18 },
+        verse:  { wght:660, wdth:93,  rond:36 },
+        settle: { wght:760, wdth:89,  rond:5  },
+        mono:   { wght:560, wdth:90,  rond:0  },
+      },
+    },
+    journal_soft: {
+      id: 'journal_soft',
+      name: '慢旅手账矩阵',
+      tag: '温润 · 舒展高圆角',
+      desc: '整套微降字重并拉高圆角度与字宽，最宜卷二慢游观星与赏读诗笺。',
+      scopes: {
+        hub:    { wght:470, wdth:105, rond:82 },
+        combat: { wght:550, wdth:100, rond:52 },
+        codex:  { wght:400, wdth:103, rond:68 },
+        verse:  { wght:520, wdth:102, rond:90 },
+        settle: { wght:610, wdth:98,  rond:42 },
+        mono:   { wght:450, wdth:96,  rond:14 },
+      },
+    },
   };
 
   const NAV_MODEL = [
@@ -1511,8 +1569,9 @@
         { id:'slip_3', kind:'slip',      role:'step',    stageId:'stage_3', label:'断简·04 裂隙',                x:660,  y:300 },
 
         { id:'s4_n1', kind:'stage_node', role:'step',    stageId:'stage_4', nodeId:'4-1', label:'4-1 裂隙外廊',   x:60,   y:410 },
-        { id:'s4_n2', kind:'stage_node', role:'step',    stageId:'stage_4', nodeId:'4-2', label:'4-2 烛龙七号',   x:210,  y:410 },
-        { id:'s4_n3', kind:'stage_node', role:'step',    stageId:'stage_4', nodeId:'4-3', label:'4-3 热浪廊道',   x:360,  y:410 },
+        { id:'s4_n2', kind:'gateway',    role:'gateway', stageId:'stage_4', nodeId:'4-2', label:'4-2 烛龙七号',   x:210,  y:410 },
+        { id:'s4_n3', kind:'stage_node', role:'step',    stageId:'stage_4', nodeId:'4-3', label:'4-3 热浪廊道',   x:360,  y:382 },
+        { id:'s4_rest', kind:'interlude', role:'step',   stageId:'stage_4', label:'锚点·拾遗修整',               x:360,  y:440 },
         { id:'s4_n4', kind:'stage_node', role:'step',    stageId:'stage_4', nodeId:'4-4', label:'4-4 裂隙焚核',   x:510,  y:410 },
         { id:'slip_4', kind:'slip',      role:'step',    stageId:'stage_4', label:'断简·05 日冕',                x:660,  y:410 },
 
@@ -1544,7 +1603,7 @@
         { id:'c1', from:'s1_n1', to:'s1_n2' }, { id:'c2', from:'s1_n2', to:'s1_n3' }, { id:'c3', from:'s1_n3', to:'s1_n4' }, { id:'c4', from:'s1_n4', to:'slip_1' }, { id:'c5', from:'slip_1', to:'s2_n1' },
         { id:'c6', from:'s2_n1', to:'s2_n2' }, { id:'c7', from:'s2_n2', to:'s2_n3' }, { id:'c8', from:'s2_n3', to:'s2_n4' }, { id:'c9', from:'s2_n4', to:'slip_2' }, { id:'c10', from:'slip_2', to:'s3_n1' },
         { id:'c11', from:'s3_n1', to:'s3_n2' }, { id:'c12', from:'s3_n2', to:'s3_n3' }, { id:'c13', from:'s3_n3', to:'s3_n4' }, { id:'c14', from:'s3_n4', to:'slip_3' }, { id:'c15', from:'slip_3', to:'s4_n1' },
-        { id:'c16', from:'s4_n1', to:'s4_n2' }, { id:'c17', from:'s4_n2', to:'s4_n3' }, { id:'c18', from:'s4_n3', to:'s4_n4' }, { id:'c19', from:'s4_n4', to:'slip_4' }, { id:'c20', from:'slip_4', to:'s5_n1' },
+        { id:'c16', from:'s4_n1', to:'s4_n2' }, { id:'c17', from:'s4_n2', to:'s4_n3', label:'高风险冲关' }, { id:'c17b', from:'s4_n2', to:'s4_rest', label:'低压修整' }, { id:'c18', from:'s4_n3', to:'s4_n4' }, { id:'c18b', from:'s4_rest', to:'s4_n4' }, { id:'c19', from:'s4_n4', to:'slip_4' }, { id:'c20', from:'slip_4', to:'s5_n1' },
         { id:'c21', from:'s5_n1', to:'s5_n2' }, { id:'c22', from:'s5_n2', to:'s5_n3' }, { id:'c23', from:'s5_n3', to:'s5_n4' }, { id:'c24', from:'s5_n4', to:'slip_5' }, { id:'c25', from:'slip_5', to:'s6_n1' },
         { id:'c26', from:'s6_n1', to:'s6_n2' }, { id:'c27', from:'s6_n2', to:'s6_n3' }, { id:'c28', from:'s6_n3', to:'s6_n4' }, { id:'c29', from:'s6_n4', to:'s6_n5' }, { id:'c30', from:'s6_n5', to:'gate_vol1_seal' },
         { id:'g_pass', from:'gate_vol1_seal', to:'int_break', label:'clearedStages >= 6' },
@@ -1563,30 +1622,63 @@
   /* 5 组轻量非阻塞幕间短刻（D 层二创设定） */
   const INTERLUDES = {
     phase_flow: [
-      { id:'il_flow_1', title:'星域相变 · 凝转流', latin:'CALIBRATIO FLUIDA', verse:'冻律初融雪作川，护盾生潮渐回暖。', tone:'flowing' },
-      { id:'il_flow_2', title:'相态平衡 · 流转态', latin:'AEQUILIBRIUM', verse:'不疾不徐恰中道，五行流转自成章。', tone:'flowing' },
+      { id:'il_flow_1', title:'相态 · 凝转流', latin:'CALIBRATIO FLUIDA', verse:'坚冰初解，大川始流。', tone:'flowing' },
+      { id:'il_flow_2', title:'相态 · 流转态', latin:'AEQUILIBRIUM', verse:'不疾不徐恰中道，五行流转自成章。', tone:'flowing' },
       { id:'il_flow_3', title:'悬臂慢火 · 候茶汤', latin:'CALOR MODICUS', verse:'慢煮星茶微沸初，琴弦未急风自舒。', tone:'flowing' },
     ],
     phase_blaze: [
-      { id:'il_blaze_1', title:'星域相变 · 炽燃态', latin:'EXARSIO CORONAE', verse:'炽焰盈舱照夜行，律锋倍涨勿留停。', tone:'blazing' },
+      { id:'il_blaze_1', title:'相态 · 高炽态', latin:'EXARSIO CORONAE', verse:'炉火既炽，夜航如昼。', tone:'blazing' },
       { id:'il_blaze_2', title:'高温过载 · 日冕弧', latin:'IGNIS VIVUS', verse:'以身作炬裂寒渊，一往无前不回头。', tone:'blazing' },
       { id:'il_blaze_3', title:'星茶熟候 · 鼎中春', latin:'FLAMMA TRANQUILLA', verse:'炉火纯青泛金芽，且将余暖照天涯。', tone:'blazing' },
     ],
     residue_echo: [
       { id:'il_res_1', title:'余波微域 · 霜烬留痕', latin:'ECHO RESIDUA', verse:'一击既落余韵存，残域五息锁星尘。', tone:'residue' },
-      { id:'il_res_2', title:'同素湮灭 · 逆极光', latin:'ANNIHILATIO', verse:'正负相倾万籁寂，余波返照诸框明。', tone:'residue' },
+      { id:'il_res_2', title:'同素湮灭', latin:'ANNIHILATIO', verse:'两极相倾，万籁寂，余光返照。', tone:'residue' },
     ],
     inert_shatter: [
       { id:'il_inert_1', title:'破惰引爆 · 碎阀之刻', latin:'VALVULA FRACTA', verse:'太曜穿云裂死寂，惰壳崩散化金星。', tone:'shatter' },
     ],
     chapter_gate: [
-      { id:'il_gate_1', title:'航章前奏 · 执律出港', latin:'EX FRAGMENTIS LEX', verse:'断简缀成千古律，孤舟今夜向星门。', tone:'gate' },
-      { id:'il_gate_2', title:'星门既开 · 悬臂在望', latin:'PORTAE PATENT', verse:'久困藩篱一朝破，前方万里皆新章。', tone:'gate' },
-      { id:'il_gate_3', title:'悬臂慢旅 · 出环观星', latin:'AD ASTRA LENTE', verse:'散简浮沧海，孤舟缓缓收。不问归期几，细品古人诗。', tone:'gate' },
+      { id:'il_gate_1', title:'航章前奏 · 执律出港', latin:'EX FRAGMENTIS LEX', verse:'断简缀成千古律，孤舟今夜向星门。', beats:['断简缀成千古律，','孤舟今夜向星门。'], tone:'gate' },
+      { id:'il_gate_2', title:'星门既开 · 悬臂在望', latin:'PORTAE PATENT', verse:'久困藩篱一朝破，前方万里皆新章。', beats:['久困藩篱一朝破，','前方万里皆新章。'], tone:'gate' },
+      { id:'il_gate_3', title:'悬臂慢旅 · 出环观星', latin:'AD ASTRA LENTE', verse:'散简浮沧海，孤舟缓缓收。不问归期几，细品古人诗。', beats:['散简浮沧海，孤舟缓缓收。','不问归期几，细品古人诗。'], tone:'gate' },
+      { id:'il_gate_s1_start', title:'初离残坞 · 试律', latin:'EX FRAGMENTIS I', verse:'寒星落荒墟，初试断句锋。', beats:['旧港寂无声，残星落荒墟。','初试断句锋，一苇启新航。'], tone:'gate' },
+      { id:'il_gate_s1_mid', title:'孤碑微明 · 断句', latin:'SILENTIUM · 02', verse:'星沉万籁绝，孤碑尚存余韵。', beats:['石碑残响渐起，星沉万籁绝。','半句悬空待补，余波照幽明。'], tone:'residue' },
+      { id:'il_gate_s2_beacon', title:'双极信标 · 破冻', latin:'NOLI SILERE', verse:'Sputnik 脉冲初醒，紫电破沉钟。', beats:['双极信标重连，静滞薄冰裂。','孤舟横野渡，紫电破沉钟。'], tone:'flowing' },
+      { id:'il_gate_s2_boss', title:'沉钟裂响 · 长程重明', latin:'CAMPANA FRACTA', verse:'沉钟启封之刻，冻湖坐标显影。', beats:['沉钟裂响彻星廊，旧语回声散。','千顷冻湖在望，长程自此重明。'], tone:'blazing' },
+      { id:'il_river_1', title:'星河求索 · 银浦夜行', latin:'IN MINIMO, IMMENSITAS', verse:'独棹银浦阔，清霜满船弦。抬头千万象，一粒一重天。', beats:['独棹银浦阔，清霜满船弦。','抬头千万象，一粒一重天。'], tone:'flowing' },
+      { id:'il_river_2', title:'星河求索 · 临江仙', latin:'SUB CAELO VASTO', verse:'夜静风收潮影小，一舟独向微茫。半窗碎星半窗霜。', beats:['夜静风收潮影小，一舟独向微茫。','不曾寻旧岸，只为看天长。'], tone:'residue' },
+      { id:'il_river_3', title:'星河求索 · 观空铭', latin:'QUIES ET CAELUM', verse:'有求皆为渡，无欲即星河。止船听风处，万籁自相和。', beats:['有求皆为渡，无欲即星河。','止船听风处，万籁自相和。'], tone:'gate' },
     ],
   };
 
-  /* 4 类战局结算勒石碑铭 */
+  /* D 层二创设定 · T3「星河求索」10 组纯审美诗集（对齐既有 15 类 VERSE_FORMS，零战斗绑定） */
+  const STAR_RIVER_POEMS = [
+    { id:'sr_1', title:'银浦夜行', form:'wuyan', formLabel:'五言绝句', container:'INTERLUDES',
+      verse:'独棹银浦阔，清霜满船弦。抬头千万象，一粒一重天。', latin:'In minimo, immensitas. —— 微尘之中，自有苍茫。' },
+    { id:'sr_2', title:'问津', form:'wuyan', formLabel:'五言绝句', container:'SETTLEMENT_STELES',
+      verse:'不问津何在，舟行水自开。星光落微澜，风送故人来。', latin:'Sine portu, semper iter. —— 纵无归港，行亦无尽。' },
+    { id:'sr_3', title:'星汉秋怀', form:'qiyan', formLabel:'七言绝句', container:'pioneerClues',
+      verse:'秋风吹彻玉衡凉，万里银沙作野塘。莫道孤蓬无定所，满天星斗即家乡。', latin:'' },
+    { id:'sr_4', title:'观化', form:'qiyan', formLabel:'七言绝句', container:'SETTLEMENT_STELES',
+      verse:'云汉斜横几万年，微光曾照古人前。今宵我也摇舟过，拾得清辉半袖烟。', latin:'' },
+    { id:'sr_5', title:'临江仙 · 星海慢', form:'cipai', formLabel:'词牌长短句', container:'INTERLUDES / dialogue',
+      verse:'夜静风收潮影小，一舟独向微茫。半窗碎星半窗霜。不曾寻旧岸，只为看天长。／莫叹人间行路晚，银河自古泱泱。随波逐影过山梁。明朝回首处，处处是星乡。', latin:'' },
+    { id:'sr_6', title:'涉天问', form:'sao', formLabel:'骚体', container:'pioneerClues',
+      verse:'仰寥廓之无垠兮，何众星之粲然？乘一苇而浮清虚兮，不知岁月之迁延。虽旧轨之已湮兮，犹余微明于天地间。吾将上下而驰骋兮，岂独恋夫故园！', latin:'' },
+    { id:'sr_7', title:'行舟歌', form:'yuefu', formLabel:'乐府杂言', container:'logs',
+      verse:'去时春草青，归路白露凝。星河不记年，行者自长行。前星方明，后星方生；揽之不盈手，照我意澄明。', latin:'' },
+    { id:'sr_8', title:'星海镜像', form:'huiwen', formLabel:'回文体 (bi)', container:'SETTLEMENT_STELES',
+      verse:'星照澄潭清月明，明月清潭澄照星。（副句：微光伴夜渡，渡夜伴光微。）', latin:'' },
+    { id:'sr_9', title:'观空铭', form:'gatha', formLabel:'偈颂体 (silent)', container:'INTERLUDES',
+      verse:'有求皆为渡，无欲即星河。止船听风处，万籁自相和。', latin:'' },
+    { id:'sr_10', title:'航志拾微', form:'polyglot', formLabel:'双语日志体 (log)', container:'logs / dialogue',
+      verse:'今日无战事。舷窗外有微尘自成星环，如古人画卷里的一笔飞白。停引擎观之良久。', latin:'Ad astra lente. —— 赴星不疾，风物自长。' },
+  ];
+
+  const STAR_RIVER_TITLES = ['观星客', '银浦行者', '叩问微光', '天河散人'];
+
+  /* 战局结算勒石碑铭（含 T3「星河求索」自然诗碑） */
   const SETTLEMENT_STELES = {
     portae_patent: {
       id: 'portae_patent',
@@ -1616,16 +1708,39 @@
       verse: '断简残篇皆火种，归港重编待明朝。',
       accentRole: 'tertiary',
     },
+    wenjin: {
+      id: 'wenjin',
+      latin: 'SINE PORTU, SEMPER ITER',
+      title: '星河问津 · 纵无归港',
+      verse: '不问津何在，舟行水自开。星光落微澜，风送故人来。',
+      accentRole: 'primary',
+    },
+    guanhua: {
+      id: 'guanhua',
+      latin: 'SUB CAELO ANTIQUO',
+      title: '观化远行 · 古今清辉',
+      verse: '云汉斜横几万年，微光曾照古人前。今宵我也摇舟过，拾得清辉半袖烟。',
+      accentRole: 'primary',
+    },
+    xinghai_mirror: {
+      id: 'xinghai_mirror',
+      latin: 'SPECULUM CAELESTE',
+      title: '回文星镜 · 顺逆皆通',
+      verse: '星照澄潭清月明，明月清潭澄照星。',
+      accentRole: 'tertiary',
+    },
   };
 
-  /* 6 轨场景 BGM 注册表（4 轨核心 + 2 轨第二星卷慢旅 · 异常缺失时静默降级） */
+  /* 8 轨场景 BGM 注册表（4 轨核心 + 2 轨卷二慢旅 + 2 轨纯中式/纯西洋独立声景 · 全 CC0 1.0 真实乐器采样重新编排） */
   const BGM_TRACKS = {
-    bgm_hub:            { id:'bgm_hub',            name:'航港静候 · Ad Portum',         scene:'hub',      url:'audio/bgm_hub.ogg',            tempo:68,  note:'主枢锚礁静谧弦声' },
-    bgm_assemble:       { id:'bgm_assemble',       name:'织律幽思 · Textura Legis',     scene:'assemble', url:'audio/bgm_assemble.ogg',       tempo:84,  note:'规则编排脉冲协奏' },
-    bgm_combat:         { id:'bgm_combat',         name:'星墟巡航 · Cursus Stellatus',  scene:'combat',   url:'audio/bgm_combat.ogg',         tempo:118, note:'高能星海巡航节拍' },
-    bgm_settle:         { id:'bgm_settle',         name:'刻碑归港 · Stela Finis',       scene:'settle',   url:'audio/bgm_settle.ogg',         tempo:60,  note:'航志结算定音长鸣' },
-    bgm_vol2_astrolabe: { id:'bgm_vol2_astrolabe', name:'璇玑拾遗 · Astrolabium',     scene:'vol2_a',   url:'audio/bgm_vol2_astrolabe.ogg', tempo:72,  note:'卷二第07/08/11章 · 十三弦筝/竖笛/星针钢片琴镜像卡农' },
-    bgm_vol2_quies:     { id:'bgm_vol2_quies',     name:'止水重韵 · Quies et Echo',   scene:'vol2_b',   url:'audio/bgm_vol2_quies.ogg',     tempo:64,  note:'卷二第09/10/12章 · 弱音大钢琴/管钟留白与重韵回声' },
+    bgm_hub:                 { id:'bgm_hub',                 name:'航港静候 · Ad Portum',            scene:'hub',      url:'audio/bgm_hub.ogg',                 tempo:68,  note:'主枢锚礁 · 竖琴/立式钢琴/大提琴/圆号实录采样' },
+    bgm_assemble:            { id:'bgm_assemble',            name:'织律幽思 · Textura Legis',        scene:'assemble', url:'audio/bgm_assemble.ogg',            tempo:84,  note:'规则编排 · 拨弦大提琴/断奏小提琴/单簧管/钟琴实录' },
+    bgm_combat:              { id:'bgm_combat',              name:'星墟巡航 · Cursus Stellatus',     scene:'combat',   url:'audio/bgm_combat.ogg',              tempo:118, note:'星海巡航 · 弦乐群/圆号/长笛/竖琴高能合奏实录' },
+    bgm_settle:              { id:'bgm_settle',              name:'刻碑归港 · Stela Finis',          scene:'settle',   url:'audio/bgm_settle.ogg',              tempo:60,  note:'航志结算 · 钢琴/大提琴/洞箫/钟琴长音收束实录' },
+    bgm_vol2_astrolabe:      { id:'bgm_vol2_astrolabe',      name:'璇玑拾遗 · Astrolabium',        scene:'vol2_a',   url:'audio/bgm_vol2_astrolabe.ogg',      tempo:72,  note:'卷二第07/08/11章 · 古筝/竖琴/长笛/钟琴镜像卡农实录' },
+    bgm_vol2_quies:          { id:'bgm_vol2_quies',          name:'止水重韵 · Quies et Echo',      scene:'vol2_b',   url:'audio/bgm_vol2_quies.ogg',          tempo:64,  note:'卷二第09章 · 立式钢琴/手钟/洞箫留白回声实录' },
+    bgm_sinic_guqin:         { id:'bgm_sinic_guqin',         name:'松风止水 · Guzheng & Xiao',     scene:'sinic',    url:'audio/bgm_sinic_guqin.ogg',         tempo:60,  note:'卷二第10章 · 纯中式E羽五声：古筝/洞箫/木鱼实录' },
+    bgm_western_observatory: { id:'bgm_western_observatory', name:'子夜天文台 · Nocturne',         scene:'western',  url:'audio/bgm_western_observatory.ogg', tempo:68,  note:'卷二第12章 · 纯西洋F Lydian三拍子：竖琴/钢琴/圆号/单簧管实录' },
   };
 
   /* 平衡数值集中区 */
@@ -1634,6 +1749,7 @@
     dropPartBase: 0.16, dropPartBonusCap: 0.20, dropPartBonusTime: 1800,
     dropHealRate: 0.10, dropHealValue: 10, dropLife: 26,
     bossShard: 24, bossCrystal: 30,
+    bossHitCapRatio: 0.10, bossHitCapAbs: 55,
     partFullCrystal: 8, healFullCrystal: 3,
     spawnEdgeMin: 45, spawnEdgeVar: 110,
     bossSpdCap: 1.5, archerInitCdMin: 0.6, archerInitCdMax: 1.8,
@@ -1646,7 +1762,6 @@
     statHp: 14, statSpeed: 12, statDmg: 2, statRate: 0.025, statRateMin: 0.16,
     statCharge: 0.10, statPickup: 32,
     slotCapBase: 8, slotCapMax: Infinity,
-    bossHitCapRatio: 0.10, bossHitCapAbs: 55,
     spill: { frame:22, part:12, heal:10, stat:16, healFull:10, slotCap:24, forge:24, pack:28, frameCap:32 },
   };
 
@@ -1689,9 +1804,9 @@
     TIERS, ELEMENTS, REACTIONS, ELEM_PHASES, ELEM_POLARITIES, RESIDUE_SPECS, INERT_SPEC,
     CONDS, BRANCHES, MODS, EFFECTS, VERSE_FORMS, VOL2_MOTIFS, BIOMES, ENEMIES, FAMILIES, ITEMS, VOLUMES, STAGES, BALANCE,
     PCT_UPGRADES, PCT_DUAL_PACKS, QUICK_PRESETS,
-    FONT_AXIS_PRESETS, FONT_ROLES, NAV_MODEL, NAV_ALIASES, SPLIT_SCENES,
+    FONT_AXIS_PRESETS, FONT_ROLES, FONT_SUITES, NAV_MODEL, NAV_ALIASES, SPLIT_SCENES,
     COMBAT_FLOW_KINDS, COMBAT_FLOW_TEMPLATES, CAMPAIGN_FLOW_KINDS, CAMPAIGN_FLOW_GRAPHS,
-    INTERLUDES, SETTLEMENT_STELES, BGM_TRACKS,
+    INTERLUDES, SETTLEMENT_STELES, STAR_RIVER_POEMS, STAR_RIVER_TITLES, BGM_TRACKS,
     MAX_TIER: TIERS.length - 1,
     COUNT_BASES: [1, 2, 3, 4, 5, 6],
 
@@ -1725,7 +1840,6 @@
     QUALITY: {
       ampLinear: 0.12, ampCross: 0.22,
       thrExp: 0.35, segLinear: 0.28, segExp: 0.5, costPow: 1.15, countCostMul: 0.8,
-      /* 语法协同：条件/效果/分支/元素算子互相呼应才有完整效度；错配乱点打折 */
       synergyBonus: 0.42, mismatchPenalty: 0.30,
     },
     SHOP_BASE: { part: 18, frame: 115, heal: 22, stat: 40, slotCap: 68, item: 34, frameCap: 96, pctBoost: 36, pctDual: 54, crate: 46 },
@@ -1735,8 +1849,6 @@
 
     scale(t) {
       return {
-        /* 敌群更耐打、供给更足：让规则编排的产出差异真正体现在节点进度上，
-           而不是被「普攻自动瞄准 + 生成率封顶」抹平成乱点同效 */
         hp:  1 + 0.035 * t + 0.00009 * t * t,
         spd: Math.min(2.1, 1 + 0.0035 * t + 0.000008 * t * t),
         dmg: 1 + 0.014 * t + 0.000035 * t * t,

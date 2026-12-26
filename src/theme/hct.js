@@ -792,6 +792,56 @@
         neutralVariantPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 12.0),
       };
     }
+    if (variant === 'monochromatic') {
+      const zeroPalette = TonalPalette.fromHueAndChroma(sourceHct.hue, 0.0);
+      return {
+        primaryPalette: zeroPalette, secondaryPalette: zeroPalette,
+        tertiaryPalette: zeroPalette, neutralPalette: zeroPalette,
+        neutralVariantPalette: zeroPalette,
+      };
+    }
+    if (variant === 'rainbow') {
+      return {
+        primaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 48.0),
+        secondaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 16.0),
+        tertiaryPalette: TonalPalette.fromHueAndChroma(
+          sanitizeDegreesDouble(sourceHct.hue + 60.0), 24.0),
+        neutralPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 0.0),
+        neutralVariantPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 0.0),
+      };
+    }
+    if (variant === 'fruit_salad') {
+      const shifted = sanitizeDegreesDouble(sourceHct.hue - 50.0);
+      return {
+        primaryPalette: TonalPalette.fromHueAndChroma(shifted, 48.0),
+        secondaryPalette: TonalPalette.fromHueAndChroma(shifted, 36.0),
+        tertiaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 36.0),
+        neutralPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 10.0),
+        neutralVariantPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, 16.0),
+      };
+    }
+    if (variant === 'fidelity' || variant === 'content') {
+      const c = sourceHct.chroma;
+      const t3 = mcuTertiaryPaletteSource(sourceHct, variant);
+      return {
+        primaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c),
+        secondaryPalette: TonalPalette.fromHueAndChroma(
+          sourceHct.hue, Math.max(c - 32.0, c * 0.5)),
+        tertiaryPalette: TonalPalette.fromHueAndChroma(t3.hue, t3.chroma),
+        neutralPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c / 8.0),
+        neutralVariantPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c / 8.0 + 4.0),
+      };
+    }
+    if (variant === 'cmf') {
+      const c = sourceHct.chroma;
+      return {
+        primaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c),
+        secondaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c * 0.5),
+        tertiaryPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c * 0.75),
+        neutralPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c * 0.2),
+        neutralVariantPalette: TonalPalette.fromHueAndChroma(sourceHct.hue, c * 0.2),
+      };
+    }
     // SchemeTonalSpot (Android 12-17 standard default)
     // 注：AOSP-13 ColorScheme.kt L144-150 n1=ChromaConstant(4.0)，本仓基线自历轮取 6.0
     // （更早轮次的移植口径），为不致全局表面色骤变，第 25 轮如实标注、维持基线不改动。
@@ -1187,5 +1237,164 @@
     return scored.map(hexFromArgb);
   }
 
-  FW.HCT = { Cam16, Hct, TonalPalette, argbFromHex, argbFromRgb, blueFromArgb, buildM3Theme, contrastRatioHex, delinearized, extractWallpaperSeeds, greenFromArgb, hexFromArgb, hexToRgb01, hexToRgbaWave, hexWithAlpha, linearized, ratioOfTones, ratioOfYs, redFromArgb, sanitizeDegreesDouble, scoreWallpaperColors, solveHctToInt };
+  class McuTemperatureCache {
+    constructor(input) {
+      this.input = input;
+      this.hctsByHueCache = [];
+      this.tempsByHctCache = new Map();
+      this.hctsByTempCache = [];
+      this.inputRelativeTemperatureCache = -1.0;
+      this.complementCache = null;
+    }
+    get hctsByHue() {
+      if (this.hctsByHueCache.length === 0) {
+        const hcts = [];
+        for (let hue = 0.0; hue <= 360.0; hue += 1.0) {
+          hcts.push(Hct.from(hue, this.input.chroma, this.input.tone));
+        }
+        this.hctsByHueCache = hcts;
+      }
+      return this.hctsByHueCache;
+    }
+    get tempsByHct() {
+      if (this.tempsByHctCache.size === 0) {
+        const all = this.hctsByHue.concat([this.input]);
+        for (const e of all) this.tempsByHctCache.set(e, McuTemperatureCache.rawTemperature(e));
+      }
+      return this.tempsByHctCache;
+    }
+    get hctsByTemp() {
+      if (this.hctsByTempCache.length === 0) {
+        const hcts = this.hctsByHue.concat([this.input]);
+        const temps = this.tempsByHct;
+        hcts.sort((a, b) => temps.get(a) - temps.get(b));
+        this.hctsByTempCache = hcts;
+      }
+      return this.hctsByTempCache;
+    }
+    static isBetween(angle, a, b) {
+      return a < b ? a <= angle && angle <= b : a <= angle || angle <= b;
+    }
+    static rawTemperature(color) {
+      const lab = labFromArgb(color.toInt());
+      const hue = sanitizeDegreesDouble((Math.atan2(lab[2], lab[1]) * 180.0) / Math.PI);
+      const chroma = Math.sqrt(lab[1] * lab[1] + lab[2] * lab[2]);
+      return -0.5 + 0.02 * Math.pow(chroma, 1.07) * Math.cos((sanitizeDegreesDouble(hue - 50.0) * Math.PI) / 180.0);
+    }
+    relativeTemperature(hct) {
+      const temps = this.tempsByHct;
+      const range = temps.get(this.hctsByTemp[this.hctsByTemp.length - 1]) - temps.get(this.hctsByTemp[0]);
+      const diff = temps.get(hct) - temps.get(this.hctsByTemp[0]);
+      return range === 0.0 ? 0.5 : diff / range;
+    }
+    get inputRelativeTemperature() {
+      if (this.inputRelativeTemperatureCache < 0.0) {
+        this.inputRelativeTemperatureCache = this.relativeTemperature(this.input);
+      }
+      return this.inputRelativeTemperatureCache;
+    }
+    get complement() {
+      if (this.complementCache != null) return this.complementCache;
+      const temps = this.tempsByHct;
+      const coldest = this.hctsByTemp[0];
+      const warmest = this.hctsByTemp[this.hctsByTemp.length - 1];
+      const coldestTemp = temps.get(coldest);
+      const warmestTemp = temps.get(warmest);
+      const range = warmestTemp - coldestTemp;
+      const coldestToWarmest = McuTemperatureCache.isBetween(this.input.hue, coldest.hue, warmest.hue);
+      const startHue = coldestToWarmest ? warmest.hue : coldest.hue;
+      const endHue = coldestToWarmest ? coldest.hue : warmest.hue;
+      let smallestError = 1000.0;
+      let answer = this.hctsByHue[Math.round(this.input.hue)];
+      const complementRelativeTemp = 1.0 - this.inputRelativeTemperature;
+      for (let hueAddend = 0.0; hueAddend <= 360.0; hueAddend += 1.0) {
+        const hue = sanitizeDegreesDouble(startHue + hueAddend);
+        if (!McuTemperatureCache.isBetween(hue, startHue, endHue)) continue;
+        const possibleAnswer = this.hctsByHue[Math.round(hue)];
+        const relativeTemp = (temps.get(possibleAnswer) - coldestTemp) / range;
+        const error = Math.abs(complementRelativeTemp - relativeTemp);
+        if (error < smallestError) {
+          smallestError = error;
+          answer = possibleAnswer;
+        }
+      }
+      this.complementCache = answer;
+      return answer;
+    }
+    analogous(count = 5, divisions = 12) {
+      const startHue = Math.round(this.input.hue);
+      const startHct = this.hctsByHue[startHue];
+      let lastTemp = this.relativeTemperature(startHct);
+      const allColors = [startHct];
+      let absoluteTotalTempDelta = 0.0;
+      for (let i = 0; i < 360; i++) {
+        const hct = this.hctsByHue[sanitizeDegreesInt(startHue + i)];
+        const temp = this.relativeTemperature(hct);
+        absoluteTotalTempDelta += Math.abs(temp - lastTemp);
+        lastTemp = temp;
+      }
+      let hueAddend = 1;
+      const tempStep = absoluteTotalTempDelta / divisions;
+      let totalTempDelta = 0.0;
+      lastTemp = this.relativeTemperature(startHct);
+      while (allColors.length < divisions) {
+        const hct = this.hctsByHue[sanitizeDegreesInt(startHue + hueAddend)];
+        const temp = this.relativeTemperature(hct);
+        totalTempDelta += Math.abs(temp - lastTemp);
+        let indexSatisfied = totalTempDelta >= allColors.length * tempStep;
+        let indexAddend = 1;
+        while (indexSatisfied && allColors.length < divisions) {
+          allColors.push(hct);
+          indexSatisfied = totalTempDelta >= (allColors.length + indexAddend) * tempStep;
+          indexAddend++;
+        }
+        lastTemp = temp;
+        hueAddend++;
+        if (hueAddend > 360) {
+          while (allColors.length < divisions) allColors.push(hct);
+          break;
+        }
+      }
+      const answers = [this.input];
+      const increaseHueCount = Math.floor((count - 1) / 2.0);
+      for (let i = 1; i < increaseHueCount + 1; i++) {
+        let index = -i;
+        while (index < 0) index = allColors.length + index;
+        if (index >= allColors.length) index = index % allColors.length;
+        answers.splice(0, 0, allColors[index]);
+      }
+      const decreaseHueCount = count - increaseHueCount - 1;
+      for (let i = 1; i < decreaseHueCount + 1; i++) {
+        let index = i;
+        while (index < 0) index = allColors.length + index;
+        if (index >= allColors.length) index = index % allColors.length;
+        answers.push(allColors[index]);
+      }
+      return answers;
+    }
+  }
+
+  const McuDislikeAnalyzer = {
+    isDisliked(hct) {
+      return (
+        Math.round(hct.hue) >= 90.0 &&
+        Math.round(hct.hue) <= 111.0 &&
+        Math.round(hct.chroma) > 16.0 &&
+        Math.round(hct.tone) < 65.0
+      );
+    },
+    fixIfDisliked(hct) {
+      return McuDislikeAnalyzer.isDisliked(hct) ? Hct.from(hct.hue, hct.chroma, 70.0) : hct;
+    },
+  };
+
+  function mcuTertiaryPaletteSource(sourceHct, variant) {
+    const cache = new McuTemperatureCache(sourceHct);
+    const hct = McuDislikeAnalyzer.fixIfDisliked(
+      variant === 'fidelity' ? cache.complement : cache.analogous(3, 6)[2],
+    );
+    return { hue: hct.hue, chroma: hct.chroma };
+  }
+
+  FW.HCT = { Cam16, Hct, TonalPalette, argbFromHex, argbFromRgb, blueFromArgb, buildM3Theme, contrastRatioHex, delinearized, extractWallpaperSeeds, greenFromArgb, hexFromArgb, hexToRgb01, hexToRgbaWave, hexWithAlpha, linearized, mcuTertiaryPaletteSource, ratioOfTones, ratioOfYs, redFromArgb, sanitizeDegreesDouble, scoreWallpaperColors, solveHctToInt };
 })();

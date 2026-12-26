@@ -548,13 +548,25 @@ A17 patch + 34px PlatLogo）。现改为：
    - **6 章 18 折探索制**：`stage_7` 拾遗港（`fragmented_verse`）→ `stage_8` 观星台（`bilingual_beacon`）→ `stage_9` 回声谷（`echo_sector`）→ `stage_10` 止水渊（`silent_zone`）→ `stage_11` 璇玑海（`mirror_volume`）→ `stage_12` 自由原（`anti_meter`）；并将 `CAMPAIGN_FLOW_GRAPHS.vol1_main` 末端 6 枚 `m_*` 出口与 `stage_7..stage_12` 实联。
    - **探索判定与 Stay-at-Will 停泊门**：`ui.js: computeNodeProg()`、`game.js: stepNodeLogic()` 与 `entities.js` 打通 `gather`（扫描信标 / `autopilot` 巡航读碑）、`verse_craft`（`lastVerseForm` / `bilingualCritCount` / 反应）、`harmony`（`elemHeat` 相变与微域驻留）、`duel_poise`（三阶护印雅弈）；满格点亮 `departure_buoy` 与 HUD「启航下一折」按钮，不强行跳关；`G.vol2` / `lastVerseForm` / `bilingualCritCount` 写入 `v:3` 存档与 `resumeSave()`。
    - **体式卡池与敌影**：新增 12 首卷二体式诗律（含 `yuefu / sao / xiaoling / taoshu / fu / huiwen / dingzhen / jiju / cangtou / gatha / polyglot / log` 全实装分支）、2 触发器（`wander` / `lingering`）、1 分支（`if_still_nurture`）、2 成语（`idiom_slow_stream` / `idiom_review_old`）、2 敌影（`拾光体 collector` / `镜澜卫 mirror_guard`）、卷二断简索引与 2 条长契、`lore_6` 编年，并将 `applyLegacyExemption` 严格限定为卷一 6 章。
-4. **双轨配乐离线渲染与 UI 同步**：编写 `scripts/render-vol2-bgm.py`，借 Bookworm `fluidsynth 2.3.1-2` + MIT `FluidR3Mono_GM.sf3` 渲染并压制 `bgm_vol2_astrolabe.ogg`（582.4 KB）与 `bgm_vol2_quies.ogg`（556.1 KB）；更新 `ui.js: syncBgmScene()`、`audio.js: syncScene()` 与 `HudOverlay / GameModals / HubModals / CampaignFlowMap / NavShell / SettingsModal` / `docs/`。**本轮已完成推送，由 `deploy-pages.yml` 自动构建并发布 `gh-pages`。**
+4. **双轨配乐离线渲染与 UI 同步**：编写 `scripts/render-vol2-bgm.py`，借 Bookworm `fluidsynth 2.3.1-2` + MIT `FluidR3Mono_GM.sf3` 渲染并压制 `bgm_vol2_astrolabe.ogg`（582.4 KB）与 `bgm_vol2_quies.ogg`（556.1 KB）；更新 `ui.js: syncBgmScene()`、`audio.js: syncScene()` 与 `HudOverlay / GameModals / HubModals / CampaignFlowMap / NavShell / SettingsModal` / `docs/`。**仅本地落盘验证，未推送远程仓库。**
 
+---
+
+## 第 20 轮 · 后续扩充建议书 T1–T6 执行记录（2026-12-18）
+
+1. **T1 前两章过场与节点过渡**：`INTERLUDES.chapter_gate` 增加 `beats` 分拍与 4 段第 01/02 章定向短刻，`ui.js: pushInterlude()` 支持 `extra.interludeId`（按 ID 1.5s 冷却）并导出 `skipInterlude`；`InterludeOverlay.tsx` 实装两拍渐进、`Esc`/点击跳过、中文 `aria-label` 与 `body.reduced` 瞬显；`GameModals.tsx` 过渡卡接入 `nodeTransition.verse` 与 `fv-scope-settle`。
+2. **T3「星河求索」10 首诗集**：`config.js` 新增 `STAR_RIVER_POEMS`、`STAR_RIVER_TITLES` 与 3 座自然诗碑（`wenjin` / `guanhua` / `xinghai_mirror`）；`meta.js` 增加 `lore_7` 与 `unlockClue()` 并在无主元素/体式倾向时启用星河称号；第 07/10 章进场向航志日志写入对应诗笺。零战斗数值绑定。
+3. **T5 十套 MCU 色彩方案同步**：`src/theme/hct.js` 移植 `McuTemperatureCache` / `McuDislikeAnalyzer` / `mcuTertiaryPaletteSource` 与 6 套拓展分支；`src/theme/styles.js` 增补 `scaled` / `halfOrMinus32` 及 6 套 specs/labels；`src/theme/theme.js` 补全 `STYLE_LABELS` / `STYLE_SHORT` 至 10 套；`SettingsModal.tsx` 改为多列色点卡片网格避免溢出。`src/drop-in/` 44 文件 sha256 保持零漂移。
+4. **T6 六域并行字体套组**：严守附录 A 口径，不改 `frostwaste.fonts.v1`（仅存 `'on'`/`'off'` 在线字体开关）；新增 `frostwaste.fontSuite.v1` 持久化 `FONT_SUITES`（`standard` / `stele_heavy` / `journal_soft`）；`index.css` 落地 `.fv-scope-{hub,combat,codex,verse,settle,mono}`，并应用至 `NavShell` / `HudOverlay` / `RuleAssembler` / `HubModals` / `GameModals` / `InterludeOverlay`；`SettingsModal` 与 `NavShell` 提供带 HUD/诗律/典籍对比预览的套组切换卡。
+5. **T2 玩法与星图分叉**：`entities.js` 与 `game.js` 落地 `refract_crystal`（1.6s 冷却，230px 折射散波并联动校准柱/中继台）、`rumor_beacon`（78px 驻留扫描归档 `pioneerClues`）及 `formChallenge` 体式考据解锁；`CAMPAIGN_FLOW_GRAPHS.vol1_main` 的 `s4_n2` 改为 `gateway` 分叉（`s4_n3` / `s4_rest` 汇合于 `s4_n4`）。
+6. **T4 纯中/西洋独立配乐**：`scripts/render-r20-bgm.py` 经 Bookworm `fluidsynth` + MIT `FluidR3Mono_GM.sf3` 离线渲染 `bgm_sinic_guqin.ogg`（513.5 KB / 40.01s / `I=-16.93 LUFS` / `TP=-1.28 dBTP` / `quiet=37.0%`）与 `bgm_western_observatory.ogg`（513.6 KB / 42.37s / `I=-16.01 LUFS` / `TP=-4.71 dBTP`）；`BGM_TRACKS` 扩至 8 轨并接入 `audio.js syncScene()`（第 10 章 / `silent_zone` 与第 12 章 / `anti_meter`）。临时工具目录 `/tmp/audio_tools` 渲染后已清除。**仅本地落盘验证，未推送远程仓库。**
+
+---
 
 
 ---
 
-## 第 20 轮 · 主线过程动画（只加时序，不改情节）
+## 第 20 轮 · 主线过程动画（只加时序，不改情节）【远端主线 · 与上一节 T1–T6 为并行线，同名轮次各自编号】
 
 **边界**：`config.js` 章节 / verse / comm / clueReward、`INTERLUDES`、`SETTLEMENT_STELES`、`meta.js` 编年、对白 lines、解锁条件与全部数值**逐字零改动**；本轮只在「状态已变、呈现是硬切」的位置补时序层。逐文件中文行比对：16 个相关文件删除 0 行，新增仅 CSS 注释与设置页开关说明。
 
@@ -590,3 +602,30 @@ A17 patch + 34px PlatLogo）。现改为：
 - 星图 40 节点 / 39 边、编年六卷、结算残句 13 字逐字、过场开关与连点两次跳过、390/1280px 零溢出、零 pageerror / 4xx 全部不回退；门禁 tsc / integrity（12 章 43 节点）/ flow-graph / drop-in / r17 实证 20 断言全绿。
 
 **留口**：击杀数层面的差距仍受「敌群供给上限 + 节点以击杀数判定」约束（61 vs 81 杀），机制差异主要体现在规则伤害与反应链；若要让节点进度也体现编排质量，需改节点判定口径，本轮未动。湮灭与破惰依赖逆极算子 / 太曜破甲等特定构筑，属高阶链路，仍未常规触发。
+
+> **并行线说明（第 23 轮整合）**：第 20 轮在两条会话线上各有独立记录——上方「后续扩充建议书 T1–T6 执行记录」为本地扩充线，本节与下一节为远端 `orbital-drift` 主线（`11e048f` 过程动画、`cbd23c4` 机制校准）。第 22 轮已把两条线的代码合并，此处把远端两节历史记录原样补回，避免整合后丢失追溯链。
+
+
+---
+
+## 第 22 轮 · 同步 `orbital-drift` + 全 8 轨 CC0 实录重编排 + 体验深化、判定修复与文案去 AI 味（2026-12-26）
+
+1. **远端同步（`ariefenv-hash/orbital-drift @ cbd23c4`）**：合并原仓更名后的 4 个提交（`e4657e9`、`8ee89a8`、`11e048f` `FW.Cinematic` + `CinematicLayer.tsx` + 280ms 音频交叉淡出、`cbd23c4` R21 平衡参数）。
+2. **全 8 轨 CC0 1.0 真实乐器采样渲染**：新增 `scripts/cc0_sampler.c` 与 `scripts/render-cc0-bgm.py`，以 `XSXB-Band-Samples`、`VSCO-2-CE`、`VCSL` 重新编排渲染全部 8 轨（共 3.79 MB，单轨 ≤ 560 KB），实测音准与响度详见 `docs/BGM-SOURCES.md`。
+3. **判定、Boss 分段、2-2 与 6-5 修复**：收紧 `stepNodeLogic` 空挂通关漏洞；主线 Boss 血量抬升至 `2200–4400` 并新增 70% / 35% 分段换相；`entities.js` 修复负半径 `ctx.arc` 与 `2-2` 弹窗刷屏；`2-2` 实装三枚 `linger_buoy`（扩展 `CinematicCue.kind` / `BASE_MS` / `ACCENT`）、三元素零惩罚校频与 `stayGate`；`6-5` 升级 `≥1.5×` 视口星球、10 圈引力场、2 道制动环并封锁两条抢跑结算出口。
+4. **文案去 AI 味与质检闸**：完成 `config.js / game.js` 全量重点段落改写，`node_clear` 增加 `bridgeProse` 与默认折叠 `<details>`「航段目标」；新增 `scripts/verify-copy.mjs`。`src/drop-in/` 44 文件 sha256 零漂移；**本轮成果经第 23 轮整合后已推送 `main` / `gh-pages` 并部署 Pages**。
+
+
+---
+
+## 第 23 轮 · 上传包核查、模板排除、谱系回灌与双重推送（2026-12-26）
+
+**包判定**：`frostwaste-md3e-aosp17.zip.txt`（去 `.txt` 后 5,761,812 B / 159 条目、无损坏项）即第 22 轮本地成果包，与远端 `orbital-drift @ cbd23c4` 比对 **121 逐字节一致 / 30 有差异 / 8 仅包内 / 0 仅远端**；不是发错版本，是「本地已完工、尚未推送」的待发布态。模板三件套（`.env.example` / `metadata.json` / `bun.lock`）与 `package.json` 的 7 个零引用依赖、`DISABLE_HMR` 均无回归；`src/drop-in/` 44 文件、`src/aosp/` 24 文件 sha256 零漂移。
+
+**排除项**：`.aistudio/artifacts/.../step_630_media_0.md`（78,269 B）与 `step_822_media_0.md`（26,428 B）为 AI Studio 工具生成路径下的两份建议书正文（后续扩充建议书、体验深化总建议书实况校订版），不属项目源码，未入库，另留档备查。
+
+**回灌项**：包内 `README.md` / `PORTING-NOTES.md` / `docs/设定汇总.md` / `docs/项目简介.md` 的当前状态行从旧仓名 `frostwaste-md3e-aosp17` 回灌到 `orbital-drift`（第 19 轮更名口径）；历史正文中的旧包名一律保留不静默改写。另把远端主线第 20 轮（过程动画）与第 21 轮（机制校准）两节历史记录补回本文，并标注两条并行线的同名轮次。
+
+**核查（先命令行后推送）**：`tsc --noEmit` / `verify-integrity.mjs`（12 章 43 节点、44 drop-in）/ `drop-in/verify.mjs` / `verify-flow-graph.mjs` / `verify-copy.mjs` / `vite build` 全绿；8 轨 CC0 Ogg 逐轨 `OggS` 有效、体积与 `docs/BGM-SOURCES.md` 声明逐值一致（合计 3.79 MiB）；`verify-r17.cjs` 20 断言全绿；真浏览器抽测：零操作 27s 仍停在 1-1（空挂通关已堵）、2-2 三枚 `linger_buoy` 就位、6-5 进场 1.5s 为 `BRAKING` 且无结算弹窗、`LANDED` 后才 `over`、`node_clear` 有 `bridgeProse` 与折叠「航段目标」、零 pageerror / 零 4xx。
+
+**交付**：`main` 与 `gh-pages` 双重推送，Pages 以 `built` 收口；线上产物按 `dist/` 逐文件 blob 核对。

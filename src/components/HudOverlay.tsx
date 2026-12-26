@@ -67,7 +67,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({ snapshot }) => {
         <div className="flex flex-wrap items-start justify-between gap-2">
           {/* Left Telemetry Strip */}
           <div
-            className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2"
+            className="pointer-events-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2 fv-scope-combat"
             style={{
               borderRadius: 'calc(18px * var(--m3e-shape-scale, 1))',
               backgroundColor:
@@ -234,11 +234,17 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({ snapshot }) => {
                 variant="filled"
                 size="sm"
                 icon={<Compass size={14} />}
-                aria-label="停泊完毕，启航下一折"
-                title="探索校准已完成，可随时停泊赏景，或点击启航下一折"
-                onClick={() => UI?.departVol2Node?.()}
+                aria-label="停泊完毕，启航下一航段"
+                title="校准已完成，可随时停留观景，或点击启航下一航段"
+                onClick={() => {
+                  if (game?.curNode?.type === 'beacon_ch2') {
+                    game.completeNode?.();
+                  } else {
+                    UI?.departVol2Node?.();
+                  }
+                }}
               >
-                启航下一折
+                {game?.curNode?.type === 'beacon_ch2' ? '启航下一航段' : '启航下一折'}
               </AospButton>
             )}
 
@@ -575,7 +581,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({ snapshot }) => {
 
           {logs.length > 0 && (
             <div
-              className="pointer-events-auto p-2.5 w-full max-h-[144px] overflow-y-auto aosp-scroll flex flex-col gap-1"
+              className="pointer-events-auto p-2.5 w-full max-h-[144px] overflow-y-auto aosp-scroll flex flex-col gap-1 fv-scope-mono"
               style={{
                 borderRadius: 'calc(16px * var(--m3e-shape-scale, 1))',
                 backgroundColor:

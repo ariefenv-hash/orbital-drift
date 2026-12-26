@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useAospTheme } from '../aosp/tokens/aospTokens';
 
 export interface CinematicCue {
-  kind: 'gate' | 'phase' | 'residue' | 'shatter' | 'node' | 'settle';
+  kind: 'gate' | 'phase' | 'residue' | 'shatter' | 'node' | 'settle' | 'linger';
   latin?: string;
   title?: string;
   verse?: string;
@@ -11,7 +11,7 @@ export interface CinematicCue {
 }
 
 const BASE_MS: Record<CinematicCue['kind'], number> = {
-  gate: 2200, phase: 1500, residue: 1100, shatter: 1000, node: 1350, settle: 1600,
+  gate: 2200, phase: 1500, residue: 1100, shatter: 1000, node: 1350, settle: 1600, linger: 4200,
 };
 
 const ACCENT: Record<CinematicCue['kind'], string> = {
@@ -21,6 +21,7 @@ const ACCENT: Record<CinematicCue['kind'], string> = {
   shatter: 'var(--md-sys-color-error, var(--md-sys-color-tertiary))',
   node: 'var(--md-sys-color-primary)',
   settle: 'var(--md-sys-color-tertiary)',
+  linger: 'var(--md-sys-color-primary)',
 };
 
 /** 只把已经发生的情节状态变成一段过程；文案全部取自既有 CFG / snapshot。 */
@@ -113,7 +114,13 @@ export const CinematicLayer: React.FC<{ snapshot: any }> = ({ snapshot }) => {
     <div className="cine-layer" data-cine-active={cue ? 'true' : 'false'}
       data-cine-kind={cue?.kind || ''} data-cine-enabled={enabled ? 'true' : 'false'}
       style={{ ['--cine-accent' as any]: accent, ['--cine-dur' as any]: `${(cue?.duration || 1) * (theme.motionScale || 1)}ms` }}>
-      {cue && (
+      {cue && cue.kind === 'linger' ? (
+        <div className="cine-linger" key={cue.stamp} data-cine-anim="true" role="status" aria-live="polite">
+          {cue.latin && <div className="cine-latin" data-cine-anim="true" data-cine-step="1">{cue.latin}</div>}
+          {cue.verse && <div className="text-[13px] leading-relaxed mt-1" style={{ color: 'var(--md-sys-color-on-surface)' }} data-cine-anim="true" data-cine-step="2">{cue.verse}</div>}
+          {cue.sub && <div className="cine-sub" data-cine-anim="true" data-cine-step="3">{cue.sub}</div>}
+        </div>
+      ) : cue && (
         <div className="cine-stage" key={cue.stamp} data-cine-anim="true">
           <div className="cine-halo" data-cine-anim="true" />
           <div className="cine-ring" data-cine-anim="true" />

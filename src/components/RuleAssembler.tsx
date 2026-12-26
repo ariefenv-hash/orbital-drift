@@ -252,7 +252,7 @@ export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embedded
     : [];
 
   return (
-    <div>
+    <div className={activeTab === 'assemble' ? 'fv-scope-verse' : undefined}>
       {!embeddedTab && (
         <div className="mb-4">
           <AospTabs

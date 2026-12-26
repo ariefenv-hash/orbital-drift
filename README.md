@@ -222,5 +222,26 @@ Kotlin/Java 源码**（`LoadingIndicator.kt` / `LoadingIndicatorTokens.kt` v41.1
 - **第二星卷《悬臂之外》实装（第 07～12 章 · 18 折探索航段 · 全部属 D 层二创设定）**：
   - 按 `VOL2_MOTIFS` 六母题建章：`第 07 章 拾遗港 (fragmented_verse)` → `第 08 章 观星台 (bilingual_beacon)` → `第 09 章 回声谷 (echo_sector)` → `第 10 章 止水渊 (silent_zone)` → `第 11 章 璇玑海 (mirror_volume)` → `第 12 章 自由原 (anti_meter)`，每章三折推进（`gather` 拾遗校准 / `verse_craft` 体式共鸣 / `harmony` 火候调谐 / `duel_poise` 雅弈破印）。
   - 新增「无倒计时四象限探索 + Stay-at-Will 停泊门」、`autopilot` 信标巡航扫读、12 首新体式旗舰律令（44 律 `isVerse` / 52 项 `EFFECTS`）、2 触发器（`wander` / `lingering`）、1 分支（`if_still_nurture`）、2 成语（`idiom_slow_stream` / `idiom_review_old`）、2 慢旅敌影（`拾光体` / `镜澜卫`，全库 12 族），并将 `G.vol2` / `lastVerseForm` / `bilingualCritCount` 纳入 `v:3` 自动存档与续玩链；`applyLegacyExemption` 仍严格限定于卷一 6 章。
-- **卷二双轨配乐离线渲染**：新增无依赖脚本 `scripts/render-vol2-bgm.py`，以 Debian Bookworm 预编译 `fluidsynth 2.3.1-2` + MIT `FluidR3Mono_GM.sf3` 离线渲染 `public/audio/bgm_vol2_astrolabe.ogg`（72 BPM · ~582 KB）与 `public/audio/bgm_vol2_quies.ogg`（64 BPM · ~556 KB），单轨严格 `<= 600 KB`；同步更新 `scripts/verify-integrity.mjs` 分卷下界门禁（严守 `src/drop-in/` 44 文件零改动）。**本轮已完成推送，由 `deploy-pages.yml` 自动构建并发布 `gh-pages`。**
+- **卷二双轨配乐离线渲染**：新增无依赖脚本 `scripts/render-vol2-bgm.py`，以 Debian Bookworm 预编译 `fluidsynth 2.3.1-2` + MIT `FluidR3Mono_GM.sf3` 离线渲染 `public/audio/bgm_vol2_astrolabe.ogg`（72 BPM · ~582 KB）与 `public/audio/bgm_vol2_quies.ogg`（64 BPM · ~556 KB），单轨严格 `<= 600 KB`；同步更新 `scripts/verify-integrity.mjs` 分卷下界门禁（严守 `src/drop-in/` 44 文件零改动）。**当前仅完成本地工作区构建与验证，未推送远程仓库。**
+
+---
+
+## 第 20 轮 · 星河求索诗集、前两章过场、十套配色同步、六域字体套组、场景机关分叉与纯中/西洋双轨配乐
+
+- **T1 前两章过场节奏优化**：新增第 01/02 章 4 段定向过场（`il_gate_s1_start` / `il_gate_s1_mid` / `il_gate_s2_beacon` / `il_gate_s2_boss`），`InterludeOverlay.tsx` 支持两拍渐进呈现（`body.reduced` 瞬时完整呈现）、点击/`Esc` 跳过与中文 `aria-label="跳过本段过场动画"`；`node_clear` 过渡卡同步接入诗句 `nodeTransition.verse` 与 `fv-scope-settle`。
+- **T3「星河求索」10 首纯审美诗集**：在 `FW.CFG.STAR_RIVER_POEMS` 补齐 10 首对齐既有 `VERSE_FORMS` 的无战斗绑定诗篇，新增 3 座结算碑铭（`wenjin` / `guanhua` / `xinghai_mirror`）、3 段平静探索过场（`il_river_1..3`）、卷七编年（`lore_7`）与 `STAR_RIVER_TITLES` 动态称号。
+- **T5 配色引擎 4 → 10 套 MCU 变体**：从只读真源 `src/drop-in/aosp/{monetStyleSpec,dynamicColor}.ts` 将 `McuTemperatureCache` / `McuDislikeAnalyzer` 与 6 套拓展变体（`monochromatic` / `rainbow` / `fruit_salad` / `fidelity` / `content` / `cmf`）同步到 `src/theme/{hct,styles,theme}.js`；`SettingsModal.tsx` 改为自适应多列网格展示全部 10 套方案，**`src/drop-in/` 零改动**。
+- **T6 六域联动字体分化**：保持 `frostwaste.fonts.v1` 严格为 `'on'`/`'off'` 在线字体开关语义；新增独立键 `frostwaste.fontSuite.v1` 持久化 `FONT_SUITES`（`standard` / `stele_heavy` / `journal_soft`），在 `src/index.css` 落地 6 个并行作用域类 `.fv-scope-{hub,combat,codex,verse,settle,mono}` 并覆盖主导航、HUD 数值/日志、织律编排、典籍与结算弹窗，默认首屏即可见多域字重/字宽对比。
+- **T2 玩法深化**：新增可击中散波并连锁校准柱的 `refract_crystal`（折射晶簇）、偏航拾遗 `rumor_beacon`（传闻浮标）与 `formChallenge` 体式考据挑战（经 `Meta.unlockClue()` 写入 `pioneerClues`），并在 `CAMPAIGN_FLOW_GRAPHS.vol1_main` 将 `s4_n2` 升级为 `gateway` 分叉节点（通往 `s4_n3` 高风险冲关 / `s4_rest` 低压修整，汇合于 `s4_n4`）。
+- **T4 纯中式 / 纯西洋独立双轨配乐**：新增独立脚本 `scripts/render-r20-bgm.py`，以 Debian Bookworm `fluidsynth` + MIT `FluidR3Mono_GM.sf3` 离线渲染 `public/audio/bgm_sinic_guqin.ogg`（60 BPM 纯 E 羽五声 · 513.5 KB · 37.0% 静默留白）与 `public/audio/bgm_western_observatory.ogg`（68 BPM 3/4 F Lydian · 513.6 KB），`BGM_TRACKS` 扩至 8 轨并接入 `audio.js syncScene()`（第 10 / 12 章与对应无尽母题）。**全部内容仅在本地构建验证，未推送远程仓库。**
+
+---
+
+## 第 22 轮 · 远端同步（`orbital-drift`）+ 全 8 轨 CC0 实录重编排 + 体验深化、判定修复与文案去 AI 味
+
+- **远端仓库更名与同步**：已核对并合并远端 `ariefenv-hash/orbital-drift`（原 `frostwaste-md3e-aosp17`，`main @ cbd23c4`）的 4 个增量提交（涟漪 10 会话叠加、`FW.Cinematic` + `CinematicLayer.tsx` + 280ms BGM 交叉淡出、R21 平衡参数）。
+- **全 8 轨 CC0 1.0 真实乐器采样重新编排**：新增 `scripts/cc0_sampler.c` 与 `scripts/render-cc0-bgm.py`，采用 `XSXB-Band-Samples`（古筝/洞箫）、`VSCO-2-CE`（竖琴/立式钢琴/长笛/单簧管/弦乐/圆号）与 `VCSL`（钟琴/手钟/木鱼）三套 CC0 1.0 实录库重新渲染 `public/audio/bgm_*.ogg`（共 **3.79 MB**，单轨 ≤ 560 KB，实测 `I=-15.99~-16.16 LUFS`、`TP=-1.33~-3.38 dBTP`），详见 `docs/BGM-SOURCES.md`。
+- **判定与缺陷修复**：收紧 `stepNodeLogic` 空挂计时过关漏洞；抬升 1–6 章与卷二 Boss 血量并实装 **70% / 35% 血量分段机制**（协同 `bossHitCapRatio`/`bossHitCapAbs`）；修复 `2-2` 卡死、负半径 `ctx.arc` `pageerror` 与驻留期 `REWARD_KILL_STEP` 弹窗刷屏。
+- **第 2 章慢旅三段小景与第 6 章结尾星球推进**：`2-2` 新增 3 枚暗语浮标（非阻塞 `linger` cue）、3 种不同元素零惩罚校频与 `stayGate` 停泊确认（`spawnMul: 0.25`）；`6-5` 将 `landing_reef` 放大至 `≥1.5×` 视口纹理星球 + 10 圈引力场 + 2 道制动环 + 黄旗，同时收束 `landing_reached` 与 `nodeTime >= 11` 双结算抢跑出口。
+- **文案去 AI 味与质检闸**：按十条红线清理 `config.js / game.js` 中的元信息穿帮、机制古诗混写、广告吹嘘词、感叹号轰炸与语域割裂；取消 `pushLog` 复读 `objective`，`node_clear` 改为散文承接句 `bridgeProse` + 默认折叠「航段目标」；新增 `scripts/verify-copy.mjs` 静态质检闸。**严守 `src/drop-in/` 44 文件 sha256 零漂移，未执行 `git push`。**
 

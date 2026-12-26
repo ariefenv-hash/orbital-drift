@@ -290,6 +290,7 @@
         break;
       }
       case 'beacon_ch2': {
+        G.ch2DepartureReady = false;
         G.worldObjs.push({
           kind: 'beacon_ch2',
           x: bx + 200,
@@ -299,8 +300,42 @@
           elem: 'volt',
           color: '#7FE3F5',
           charge: 0,
+          elemsHit: [],
           done: false,
         });
+        // 第 2 章 2-2 慢旅三段小景：3 枚非阻塞暗语浮标（停留扫描显影 linger cue）
+        const buoys = [
+          {
+            id: 's2_buoy_1', dx: -175, dy: -115, label: '双极探针残骸',
+            latin: 'SPUTNIK-15 // LOG 01',
+            text: '这是一座旧联邦时期的 Sputnik-15 双极探针，虽然供电翼板已经停摆，主天线依然维持着低功率扫描。',
+          },
+          {
+            id: 's2_buoy_2', dx: -155, dy: 145, label: '残留广播信标',
+            latin: 'FREQ // NOLI SILERE',
+            text: '从残留的广播频段里还能听见那条老旧指令：“Noli silere.”，说明这座阵列直到现在也没有彻底停机。',
+          },
+          {
+            id: 's2_buoy_3', dx: 120, dy: 175, label: '校准残碑',
+            latin: 'FREQ // SILENTIUM · 02',
+            text: '探针内壁刻着半段校准标识「FREQ // SILENTIUM · 02」，只是后半句的字迹早就被空间噪点抹平了。',
+          },
+        ];
+        for (const b of buoys) {
+          G.worldObjs.push({
+            kind: 'linger_buoy',
+            id: b.id,
+            x: bx + b.dx,
+            y: by + b.dy,
+            r: 22,
+            label: b.label,
+            latin: b.latin,
+            text: b.text,
+            color: '#7FE3F5',
+            scan: 0,
+            done: false,
+          });
+        }
         break;
       }
       case 'pillars_ch3': {
@@ -382,6 +417,8 @@
         break;
       }
       case 'epilogue_ch6': {
+        G.epilogueProg = 0;
+        G.epilogueLandHold = 0;
         G.worldObjs.push({
           kind: 'landing_reef',
           x: bx + 240,
@@ -393,8 +430,8 @@
           done: false,
         });
         G.autopilot = { active: true, manualDisabled: false, mode: 'epilogue', phase: 'APPROACH' };
-        G.commBar = { text: '---- AUTOPILOT ENGAGED ---- 正在制动降落零号出港礁黄旗锚地……', tone: 'ok', timer: 12 };
-        UI.toast('---- AUTOPILOT ENGAGED ----', 'ok');
+        G.commBar = { text: '自动巡航已接管姿态调整，正在向零号出港礁缓慢制动靠近。', tone: 'ok', timer: 12 };
+        UI.toast('自动巡航已接管 · 正在靠近零号出港礁', 'ok');
         break;
       }
       case 'explore': {
@@ -480,13 +517,13 @@
             speaker: '舰载中枢 × 航志随笔',
             title: '第二星卷《悬臂之外》启程闲谈',
             lines: [
-              '【舰载中枢】：“当前航速降至巡航阈下。外部无敌对锁定信号——顺便一提，`bgm_vol2` 频段已并入主听音室。”',
-              '【主角 · 航志随笔】：“在封环里跑了六章，弦绷得太紧，差点忘了星海原来是可以慢慢逛的。你看前方那座歪掉的双语信标，上面刻的字……像是前人写了一半的游记。”',
-              '【舰载中枢】：“需要为您开启自律代舵（AUTOPILOT），让您专心调一调色板、再拆两句残诗吗？”',
+              '【舰载中枢】：“推进器已经转入怠速，周围的无线电也清静下来，听音室已经切进了外环的慢行频段。”',
+              '【主角】：“警告灯熄掉以后，驾驶舱里静得能听见冷却管在背后一声接一声地响。不远处的碎石边斜挂着一座旧信标，外壳上还留着几行没刻完的字迹。”',
+              '【舰载中枢】：“你要是想靠过去看看，舵机可以先交给我代管，或者趁现在把界面的色板调得更柔和一些。”',
             ],
             choices: [
-              { label: '开启 AUTOPILOT 代舵观景', enableAutopilot: true },
-              { label: '亲自掌舵漫步拾遗', enableAutopilot: false },
+              { label: '开启代舵观景', enableAutopilot: true },
+              { label: '亲自掌舵漫步', enableAutopilot: false },
             ],
           };
           G.openModal('dialogue');
@@ -496,10 +533,71 @@
       default: break;
     }
 
-    if (!isResume && (safeIdx === 0 || node.type === 'boss' || node.type === 'duallock_ch6' || node.type === 'epilogue_ch6')) {
-      if (UI && UI.pushInterlude) UI.pushInterlude('chapter_gate', { sub: node.label });
+    if (node.refractCrystals && node.refractCrystals > 0) {
+      const nRC = Math.min(4, node.refractCrystals | 0);
+      for (let i = 0; i < nRC; i++) {
+        const ang = (i / nRC) * Math.PI * 2 + 0.55;
+        G.worldObjs.push({
+          kind: 'refract_crystal',
+          id: `rc_${node.id}_${i}`,
+          x: bx + Math.cos(ang) * 235,
+          y: by + Math.sin(ang) * 165,
+          r: 18,
+          elem: i % 2 === 0 ? 'frost' : 'volt',
+          color: i % 2 === 0 ? '#7FE3F5' : '#C9A7FF',
+          label: '折射晶簇',
+          cd: 0,
+          done: false,
+        });
+      }
     }
-    UI.pushLog(`进入航段 ${node.label}：${node.objective}`, 'ok');
+
+    if (Array.isArray(node.rumorBeacons) && node.rumorBeacons.length) {
+      const unlocked = (Meta && Meta.state && Meta.state.pioneerClues) || {};
+      node.rumorBeacons.forEach((rb, idx) => {
+        if (unlocked[rb.id]) return;
+        const ang = Math.PI * 0.72 + idx * 1.15;
+        G.worldObjs.push({
+          kind: 'rumor_beacon',
+          id: rb.id,
+          x: bx + Math.cos(ang) * 320,
+          y: by + Math.sin(ang) * 240,
+          r: 22,
+          label: rb.label || '偏航传闻浮标',
+          clue: rb.clue || '',
+          elem: 'astral',
+          color: '#FFD678',
+          scan: 0,
+          done: false,
+        });
+      });
+    }
+
+    if (!isResume) {
+      const gateMap = {
+        '1-1': 'il_gate_s1_start',
+        '1-3': 'il_gate_s1_mid',
+        '2-2': 'il_gate_s2_beacon',
+        '2-4': 'il_gate_s2_boss',
+        '7-1': 'il_river_1',
+        '10-1': 'il_river_2',
+        '11-1': 'il_river_3',
+      };
+      const targetIl = gateMap[node.id];
+      if (targetIl && UI && UI.pushInterlude) {
+        UI.pushInterlude('chapter_gate', { interludeId: targetIl, sub: node.label });
+      } else if ((safeIdx === 0 || node.type === 'boss' || node.type === 'duallock_ch6' || node.type === 'epilogue_ch6') && UI && UI.pushInterlude) {
+        UI.pushInterlude('chapter_gate', { sub: node.label });
+      }
+      if (node.id === '7-1' && Array.isArray(CFG.STAR_RIVER_POEMS)) {
+        const sr7 = CFG.STAR_RIVER_POEMS.find(x => x.id === 'sr_7');
+        if (sr7) UI.pushLog(`《${sr7.title}》：${sr7.verse}`, 'rule');
+      } else if (node.id === '10-1' && Array.isArray(CFG.STAR_RIVER_POEMS)) {
+        const sr10 = CFG.STAR_RIVER_POEMS.find(x => x.id === 'sr_10');
+        if (sr10) UI.pushLog(`《${sr10.title}》：${sr10.verse}`, 'rule');
+      }
+    }
+    UI.pushLog(`进入航段 ${node.label}`, 'ok');
     UI.hud(G, true);
   };
 
@@ -519,14 +617,31 @@
       Ent.grantShield(G, 15);
       buildShop();
       G.nodeIndex = nextIdx;
+      const verseMap = {
+        '1-1': '旧港寂无声，残星落荒墟。初试断句锋，一苇启新航。',
+        '1-3': '石碑残响渐起，星沉万籁绝。半句悬空待补，余波照幽明。',
+        '2-2': '双极信标重连，静滞薄冰裂。孤舟横野渡，紫电破沉钟。',
+        '2-4': '沉钟裂响彻星廊，旧语回声散。千顷冻湖在望，长程自此重明。',
+      };
+      const bridgeMap = {
+        '1-1': '前方的碎砾慢慢退到两侧，航道里的干扰信号也逐渐清晰起来。',
+        '1-3': '碎岩带边缘那座沉睡的信标在航尾闪了一下，更深处的守望者正在回应这道频段。',
+        '2-1': '前阵的脉冲干扰慢慢散开之后，前面那片碎砾阴影里露出了信号源所在的中继台。',
+        '2-2': '三股不同频率的波纹在中继台上稳稳合拢，前方的航标也随之亮了起来。',
+        '2-4': '沉默阵列散开之后，前方那片液氦星湖的轮廓渐渐出现在航图中央。',
+      };
+      const prevId = G.curNode ? G.curNode.id : '';
+      const transVerse = verseMap[prevId] || st.verse || (Array.isArray(CFG.STAR_RIVER_POEMS) && CFG.STAR_RIVER_POEMS[(nextIdx + st.order) % CFG.STAR_RIVER_POEMS.length]?.verse) || '';
       G.nodeTransition = {
         chapterTitle: st.title,
         prevLabel,
         nextLabel: nextNode.label,
         nextObjective: nextNode.objective,
+        bridgeProse: bridgeMap[prevId] || '这一段航程已经稳稳收束，前方新的信标正在等船靠近。',
         bonusCrystals: 12,
         healAmt: 15,
         progress: `${nextIdx}/${st.nodes.length}`,
+        verse: transVerse,
       };
       Audio.play('reward');
       G.openModal('node_clear');
@@ -605,8 +720,35 @@
   G.onWorldObjEvent = function (type, obj, extra) {
     if (!G.started || G.over) return;
     if (type === 'beacon_ch2') {
-      UI.toast('Sputnik-15 中继台唤醒！补齐五言「断句照幽明」', 'ok');
-      G.completeNode();
+      G.ch2DepartureReady = true;
+      UI.toast('中继台三频校准完成，停泊启航浮标已点亮', 'ok');
+      UI.pushLog('Sputnik-15 中继台已完成三元素校频，可随时靠泊浮标启航。', 'ok');
+      const hasBuoy = (G.worldObjs || []).some(o => o.kind === 'departure_buoy');
+      if (!hasBuoy) {
+        G.worldObjs.push({
+          kind: 'departure_buoy',
+          x: (obj ? obj.x : G.player.x) + 120,
+          y: (obj ? obj.y : G.player.y) - 25,
+          r: 32,
+          label: '停泊启航浮标',
+          elem: 'astral',
+          color: '#FFD678',
+          done: false,
+        });
+      }
+      G.commBar = { text: '中继台已经稳稳接通，不必急着走，想启航时靠向旁边的金色浮标就行。', tone: 'ok', timer: 10 };
+      G.save();
+    } else if (type === 'linger_buoy_scanned' && obj) {
+      UI.pushLog(`${obj.label}：${obj.text}`, 'rule');
+      if (FW.Cinematic && FW.Cinematic.publish) {
+        FW.Cinematic.publish({
+          kind: 'linger',
+          latin: obj.latin || 'SILENTIUM',
+          verse: obj.text,
+          sub: '慢旅停留 · 连点两次可跳过',
+          duration: 4200,
+        });
+      }
     } else if (type === 'pillar_hit') {
       const want = G.ch3Order[G.ch3Progress];
       if (!extra) {
@@ -642,24 +784,22 @@
         speaker: '「烛龙七号」黑匣残响',
         title: '第 17 次轨道大迁徙 · 殿后遗录',
         lines: [
-          '“主机群已完成折跃，前方星门之外就是第十七号悬臂新家园。”',
-          '“为阻断自律巨像追索，本舰焚竭炉芯将外闸焊死。若后来者欲取遗录，请以「余烬」或「太曜」融开这层百年冰封残骸。”',
+          '“主力舰群已经顺利折跃过门了，为了挡住后面追上来的自律巨像，我们把炉芯烧空焊死了外闸。如果后面还有船飞到这里，就用火或者高能光束融开这层冻壳吧，钥匙的坐标就锁在里面。”',
         ],
-        choices: [{ label: '敬礼并继续融封（余烬 / 太曜倍效破甲）' }],
+        choices: [{ label: '继续融封（余烬 / 太曜破甲倍效）' }],
       };
       G.openModal('dialogue');
     } else if (type === 'wreck_melted') {
-      UI.toast('黑匣寒封融解！“Cineres facti sunt pharus.”', 'ok');
+      UI.toast('黑匣寒封已融解 · Cineres facti sunt pharus.', 'ok');
       G.completeNode();
     } else if (type === 'trial_shrine_ch5_approach') {
       G.dialogue = {
         speaker: '遗诏殿典律官',
-        title: '重铸「出港星钥」之试炼',
+        title: '重铸「出港星钥」核验',
         lines: [
-          '“执律者既携三框底盘步入大殿，必已深谙五行相生相克之理。”',
-          '“请于殿前临阵激发 6 次跨元素反应（超导/爆裂/感电/耀斑/冻潮等），殿碑自会为卿锻成「出港星钥」。”',
+          '“前路核验已经通过，接下来请在殿前完成 6 次不同元素的共鸣激发，检验合格之后，星钥就会自动解锁。”',
         ],
-        choices: [{ label: '应试开启五行共鸣试炼（当前 ' + (G.nodeReactions || 0) + '/6 次）' }],
+        choices: [{ label: '开始五行共鸣核验（当前 ' + (G.nodeReactions || 0) + '/6 次）' }],
       };
       G.openModal('dialogue');
     } else if (type === 'duallock_broken') {
@@ -671,8 +811,12 @@
         UI.toast('左侧锁柱已破，再击破余下锁柱！', 'ok');
       }
     } else if (type === 'landing_reached') {
-      UI.toast('抵达零号出港礁！黄旗升起——Portae patent.', 'ok');
-      G.gameOver(true);
+      // 不再抢跑结算：把结尾推进平稳拉入 BRAKING，等星球铺满并停泊完成再落铭
+      G.epilogueProg = Math.max(G.epilogueProg || 0, 0.72);
+      if (G.autopilot && G.autopilot.mode === 'epilogue' && G.autopilot.phase === 'APPROACH') {
+        G.autopilot.phase = 'BRAKING';
+      }
+      G.commBar = { text: '姿态已进入最终制动阶段，准备在零号出港礁停泊。', tone: 'ok', timer: 6 };
     } else if (type === 'explore_beacon_scanned') {
       if (G.vol2 && obj && obj.id && !G.vol2.gatheredIds.includes(obj.id)) {
         G.vol2.gatheredIds.push(obj.id);
@@ -688,6 +832,20 @@
     } else if (type === 'departure_buoy_reached') {
       UI.toast('驶入停泊浮标 · 启航下一折', 'ok');
       G.completeNode();
+    } else if (type === 'rumor_beacon_scanned' && obj) {
+      if (Meta && Meta.unlockClue) {
+        const added = Meta.unlockClue(obj.id, {
+          freq: 'RUMOR // ' + String(obj.id || '').toUpperCase(),
+          verse: obj.label,
+          note: obj.clue,
+        });
+        if (added) {
+          UI.toast(`拾遗传闻 · ${obj.label}`, 'ok');
+          UI.pushLog(`【偏航拾遗】${obj.label}：${obj.clue}`, 'ok');
+          Ent.floatText(G, obj.x, obj.y - 34, '传闻已归档！', '#FFD678');
+          G.save();
+        }
+      }
     }
   };
 
@@ -716,7 +874,21 @@
   }
 
   G.onVol2FormExec = function (formId, cache, switchedForm) {
-    if (!G.started || G.over || !G.curNode || G.curNode.type !== 'explore' || G.curNode.exploreKind !== 'verse_craft' || !G.vol2 || G.vol2.departureReady) return;
+    if (!G.started || G.over || !G.curNode) return;
+    if (G.curNode.formChallenge && G.curNode.formChallenge.formId === formId && Meta && Meta.unlockClue) {
+      const fc = G.curNode.formChallenge;
+      if (Meta.unlockClue(fc.clueId, {
+        freq: 'FORM // ' + String(formId).toUpperCase(),
+        verse: fc.title || formId,
+        note: fc.note || '',
+      })) {
+        UI.toast(`体式考据解锁 · ${fc.title || formId}`, 'ok');
+        UI.pushLog(`【体式试炼】${fc.title}：${fc.note}`, 'ok');
+        Ent.floatText(G, G.player.x, G.player.y - 46, '体式考据已收录！', '#FFE07D');
+        G.save();
+      }
+    }
+    if (G.curNode.type !== 'explore' || G.curNode.exploreKind !== 'verse_craft' || !G.vol2 || G.vol2.departureReady) return;
     if (!Array.isArray(G.vol2.formsUsed)) G.vol2.formsUsed = [];
     const before = G.vol2.prog || 0;
     if (!G.vol2.formsUsed.includes(formId)) {
@@ -1696,11 +1868,18 @@
     G.nodeTime += dt;
 
     if (n.type === 'tutorial') {
-      if (G.tutorialSkipped || G.tutorialStep > 5 || G.nodeTime >= (n.duration || 26) + 12) {
+      // 必须真正完成教学或手动跳过，零操作不得自动通关
+      if (G.tutorialSkipped || G.tutorialStep > 5) {
         G.completeNode();
       }
+    } else if (n.type === 'beacon_ch2') {
+      // 明确状态管理：三元素校频完成后点亮停泊浮标，不卡死、不强推
+      const relay = (G.worldObjs || []).find(o => o.kind === 'beacon_ch2');
+      if (relay && relay.done && !G.ch2DepartureReady) {
+        G.onWorldObjEvent('beacon_ch2', relay);
+      }
     } else if (n.type === 'skirmish' || n.type === 'towers_ch3' || n.type === 'adaptive_ch6') {
-      if (G.nodeKills >= (n.targetKills || 12) || G.nodeTime >= (n.duration || 24) * 1.45) {
+      if (G.nodeKills >= (n.targetKills || 12)) {
         G.completeNode();
       }
     } else if (n.type === 'thermal_ch4') {
@@ -1719,12 +1898,24 @@
           done: false,
         });
       }
-      if (G.nodeKills >= (n.targetKills || 16) || G.nodeTime >= (n.duration || 28) * 1.5) {
+      if (G.nodeKills >= (n.targetKills || 16)) {
         G.completeNode();
       }
     } else if (n.type === 'epilogue_ch6') {
-      if (G.nodeTime >= 11 && !G.over) {
-        G.gameOver(true);
+      // 收束唯一结算出口：APPROACH (0..0.45) -> BRAKING (0.45..0.92) -> LANDED (hold 1.2s) -> gameOver(true)
+      const dur = Math.max(10, n.duration || 12);
+      G.epilogueProg = Math.min(1, (G.epilogueProg || 0) + dt / dur);
+      if (G.autopilot && G.autopilot.mode === 'epilogue') {
+        if (G.epilogueProg < 0.45) G.autopilot.phase = 'APPROACH';
+        else if (G.epilogueProg < 0.92) G.autopilot.phase = 'BRAKING';
+        else G.autopilot.phase = 'LANDED';
+      }
+      if (G.epilogueProg >= 1 && !G.over) {
+        G.epilogueLandHold = (G.epilogueLandHold || 0) + dt;
+        if (G.epilogueLandHold >= 1.2) {
+          UI.toast('已在零号出港礁稳稳停泊。', 'ok');
+          G.gameOver(true);
+        }
       }
     } else if (n.type === 'explore') {
       if (G.vol2) {

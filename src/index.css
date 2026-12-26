@@ -31,6 +31,13 @@
   --fv-wght: 450;
   --fv-wdth: 100;
   --fv-rond: 40;
+
+  --fv-hub-wght: 520; --fv-hub-wdth: 102; --fv-hub-rond: 60;
+  --fv-combat-wght: 620; --fv-combat-wdth: 96; --fv-combat-rond: 25;
+  --fv-codex-wght: 440; --fv-codex-wdth: 100; --fv-codex-rond: 40;
+  --fv-verse-wght: 580; --fv-verse-wdth: 98; --fv-verse-rond: 70;
+  --fv-settle-wght: 680; --fv-settle-wdth: 94; --fv-settle-rond: 15;
+  --fv-mono-wght: 500; --fv-mono-wdth: 92; --fv-mono-rond: 0;
 }
 
 @property --fv-wght {
@@ -117,6 +124,14 @@ body,
   animation: fvSettleBreath calc(720ms * var(--m3e-motion-scale, 1)) cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
 }
 .fv-mono { --fv-wght: 500; --fv-wdth: 92; --fv-rond: 0; }
+
+/* T6: 6 Scoped Font Zones (simultaneously distinct axis contrast by default) */
+.fv-scope-hub { --fv-wght: var(--fv-hub-wght, 520); --fv-wdth: var(--fv-hub-wdth, 102); --fv-rond: var(--fv-hub-rond, 60); }
+.fv-scope-combat { --fv-wght: var(--fv-combat-wght, 620); --fv-wdth: var(--fv-combat-wdth, 96); --fv-rond: var(--fv-combat-rond, 25); }
+.fv-scope-codex { --fv-wght: var(--fv-codex-wght, 440); --fv-wdth: var(--fv-codex-wdth, 100); --fv-rond: var(--fv-codex-rond, 40); }
+.fv-scope-verse { --fv-wght: var(--fv-verse-wght, 580); --fv-wdth: var(--fv-verse-wdth, 98); --fv-rond: var(--fv-verse-rond, 70); }
+.fv-scope-settle { --fv-wght: var(--fv-settle-wght, 680); --fv-wdth: var(--fv-settle-wdth, 94); --fv-rond: var(--fv-settle-rond, 15); }
+.fv-scope-mono { --fv-wght: var(--fv-mono-wght, 500); --fv-wdth: var(--fv-mono-wdth, 92); --fv-rond: var(--fv-mono-rond, 0); }
 
 .pb-safe-nav {
   padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
@@ -338,7 +353,7 @@ body.reduced .fv-settle {
 @keyframes aospToastBeacon { 0%, 100% { opacity: .28; } 50% { opacity: 1; } }
 body.reduced .toast-fold::after { animation: none; opacity: .7; }
 
-/* ================= 第 20 轮 · 主线过程动画（只加时序，不改情节） =================
+/* ================= 主线过程动画（只加时序，不改情节） =================
    所有新增分层动画带 data-cine-anim，统一受开关 cine-off / 连点跳过 cine-skipping /
    减弱动态 body.reduced 归位；颜色全部取自 --md-sys-* 令牌，无渐变、无写死配色。 */
 .cine-layer {
@@ -353,17 +368,17 @@ body.reduced .toast-fold::after { animation: none; opacity: .7; }
   border: 1px solid var(--cine-accent);
   opacity: 0;
 }
-.cine-halo { width: 160px; height: 160px; animation: cineHalo var(--cine-dur) cubic-bezier(0.05,0.7,0.1,1) forwards; }
-.cine-ring { width: 220px; height: 220px; animation: cineRing var(--cine-dur) cubic-bezier(0.05,0.7,0.1,1) forwards; animation-delay: 120ms; }
-@keyframes cineHalo { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.2); } 22% { opacity: .5; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(3.4); } }
-@keyframes cineRing { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.35); } 30% { opacity: .28; } 100% { opacity: 0; transform: translate(-50%,-50%) scale(2.2); } }
+.cine-halo { width: 160px; height: 160px; animation: cineHalo var(--cine-dur) cubic-bezier(0.05, 0.7, 0.1, 1) forwards; }
+.cine-ring { width: 220px; height: 220px; animation: cineRing var(--cine-dur) cubic-bezier(0.05, 0.7, 0.1, 1) forwards; animation-delay: 120ms; }
+@keyframes cineHalo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 22% { opacity: .5; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(3.4); } }
+@keyframes cineRing { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.35); } 30% { opacity: .28; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(2.2); } }
 
 .cine-plate {
   position: relative; width: 100%; padding: 20px 22px; text-align: center;
   border-radius: calc(24px * var(--m3e-shape-scale, 1));
   border: 1px solid color-mix(in srgb, var(--cine-accent) 48%, transparent);
   background-color: var(--md-sys-color-surface-container-high);
-  animation: cinePlate var(--cine-dur) cubic-bezier(0.05,0.7,0.1,1) forwards;
+  animation: cinePlate var(--cine-dur) cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
 }
 @keyframes cinePlate {
   0% { opacity: 0; transform: translateY(14px) scale(.97); }
@@ -371,42 +386,51 @@ body.reduced .toast-fold::after { animation: none; opacity: .7; }
   78% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-8px); }
 }
+.cine-linger {
+  position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%);
+  width: min(92vw, 560px); padding: 12px 18px; text-align: left;
+  border-radius: calc(18px * var(--m3e-shape-scale, 1));
+  border: 1px solid color-mix(in srgb, var(--cine-accent) 42%, transparent);
+  background-color: color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent);
+  animation: cinePlate var(--cine-dur) cubic-bezier(0.05, 0.7, 0.1, 1) forwards;
+  pointer-events: none;
+}
 .cine-latin { font-family: var(--font-insignia, inherit); font-size: 11px; letter-spacing: .18em; color: var(--cine-accent); }
 .cine-title { font-size: 21px; font-weight: 700; margin-top: 6px; color: var(--md-sys-color-on-surface); }
 .cine-verse { font-size: 15px; margin-top: 8px; color: var(--md-sys-color-on-surface); }
 .cine-sub { font-size: 11px; margin-top: 8px; opacity: .72; }
-.cine-latin, .cine-title, .cine-verse, .cine-sub { animation: cineStep 520ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: calc(var(--cine-step, 1) * 130ms); }
+.cine-latin, .cine-title, .cine-verse, .cine-sub { animation: cineStep 520ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: calc(var(--cine-step, 1) * 130ms); }
 @keyframes cineStep { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* 幕间：入场 / 强调色沿边扫过 / 离场 */
-.interlude-card { position: relative; overflow: hidden; animation: cineEnter 420ms cubic-bezier(0.05,0.7,0.1,1) both; }
-.interlude-card[data-cine-leave="true"] { animation: cineLeave 600ms cubic-bezier(0.05,0.7,0.1,1) both; }
+.interlude-card { position: relative; overflow: hidden; animation: cineEnter 420ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
+.interlude-card[data-cine-leave="true"] { animation: cineLeave 600ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
 @keyframes cineEnter { from { opacity: 0; transform: translateY(-10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes cineLeave { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8px); } }
 .interlude-sweep {
   position: absolute; left: 0; top: 0; height: 2px; width: 100%;
   transform: scaleX(0); transform-origin: left; opacity: .85;
-  animation: cineSweep 900ms cubic-bezier(0.05,0.7,0.1,1) both;
+  animation: cineSweep 900ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
 }
 @keyframes cineSweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-[data-cine-anim][data-cine-step] { animation: cineStep 460ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: calc(var(--cine-step, 1) * 110ms); }
+[data-cine-anim][data-cine-step] { animation: cineStep 460ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: calc(var(--cine-step, 1) * 110ms); }
 
 /* 对白逐行、选项末落定 */
-p[data-cine-line] { animation: cineStep 460ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: calc(var(--cine-line) * 300ms); }
-[data-cine-choices="true"] { animation: cineStep 460ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: 900ms; }
+p[data-cine-line] { animation: cineStep 460ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: calc(var(--cine-line) * 300ms); }
+[data-cine-choices="true"] { animation: cineStep 460ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: 900ms; }
 
 /* 结算：残句逐字补全 */
-.cine-verse-reveal span { display: inline-block; animation: cineChar 320ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: calc(320ms + var(--cine-char) * 42ms); }
+.cine-verse-reveal span { display: inline-block; animation: cineChar 320ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: calc(320ms + var(--cine-char) * 42ms); }
 @keyframes cineChar { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 /* 星图：通关节点逐一点亮、edges 沿路径航行 */
-g[data-cine-edge] path { animation: cineEdge 1500ms cubic-bezier(0.05,0.7,0.1,1) both; }
+g[data-cine-edge] path { animation: cineEdge 1500ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
 @keyframes cineEdge { from { stroke-dashoffset: 320; opacity: .25; } to { stroke-dashoffset: 0; opacity: 1; } }
-g[data-cine-cleared="true"] { animation: cineNode 620ms cubic-bezier(0.05,0.7,0.1,1) both; }
+g[data-cine-cleared="true"] { animation: cineNode 620ms cubic-bezier(0.05, 0.7, 0.1, 1) both; }
 @keyframes cineNode { from { opacity: .35; } to { opacity: 1; } }
 
 /* 编年：档案显影 */
-[data-cine-lore] { animation: cineLore 620ms cubic-bezier(0.05,0.7,0.1,1) both; animation-delay: calc(var(--cine-lore, 0) * 90ms); }
+[data-cine-lore] { animation: cineLore 620ms cubic-bezier(0.05, 0.7, 0.1, 1) both; animation-delay: calc(var(--cine-lore, 0) * 90ms); }
 @keyframes cineLore { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* 统一归位：开关关闭 / 连点跳过 / 减弱动态 */
@@ -426,5 +450,7 @@ body.reduced .cine-halo, body.reduced .cine-ring,
 body.cine-off .interlude-sweep, body.cine-skipping .interlude-sweep, body.reduced .interlude-sweep {
   opacity: 0 !important;
 }
-body.cine-off .cine-plate, body.cine-skipping .cine-plate, body.reduced .cine-plate { opacity: 0 !important; }
+body.cine-off .cine-plate, body.cine-skipping .cine-plate, body.reduced .cine-plate,
+body.cine-off .cine-linger, body.cine-skipping .cine-linger, body.reduced .cine-linger { opacity: 0 !important; }
 body.cine-skipping [data-cine-leave="true"] { display: none !important; }
+

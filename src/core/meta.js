@@ -57,6 +57,8 @@
       body:'Portae patent. —— 当「零号守门核」轰然碎裂，星门之外再无旧联邦的既定航标。孤舟于零号礁插下黄旗，随即启程驶向第二星卷《悬臂之外》。' },
     { id:'lore_6', title:'卷六 · 《悬臂之外》三折慢旅纪', unlockBy:'开启第二星卷慢旅后逐步显影',
       body:'Ultra limen, novae stellae. —— 自拾遗港至自由原，孤舟不再受计时封环压迫。沿残卷星海拾贝、于双语观星台校频、闻重韵回廊合唱、品止水渊静默、对弈璇玑水镜，终在逆格律长原上挥毫成诗。' },
+    { id:'lore_7', title:'卷七 · 《星河求索》十首诗笺', unlockBy:'默认解锁',
+      body:'【七言·星汉秋怀】秋风吹彻玉衡凉，万里银沙作野塘。莫道孤蓬无定所，满天星斗即家乡。／【骚体·涉天问】仰寥廓之无垠兮，何众星之粲然？乘一苇而浮清虚兮，不知岁月之迁延。虽旧轨之已湮兮，犹余微明于天地间。吾将上下而驰骋兮，岂独恋夫故园！／【乐府·行舟歌】去时春草青，归路白露凝。星河不记年，行者自长行。前星方明，后星方生；揽之不盈手，照我意澄明。／【双语日志·航志拾微】今日无战事。舷窗外有微尘自成星环，如古人画卷里的一笔飞白。停引擎观之良久。—— Ad astra lente.' },
   ];
 
   function defaultState() {
@@ -226,12 +228,30 @@
     };
     const topElem = pickTopKey(src.elemUsage);
     const topForm = pickTopKey(src.formUsage);
+    const srTitles = Array.isArray(CFG.STAR_RIVER_TITLES) ? CFG.STAR_RIVER_TITLES : [];
+    const vol2Count = clearedVol2Count();
+    const clueCount = Object.keys(src.pioneerClues || {}).length;
     if (!topElem && !topForm) {
+      if (srTitles.length && (clueCount >= 2 || vol2Count >= 1)) {
+        return srTitles[(clueCount + vol2Count) % srTitles.length];
+      }
       return (src.totalRuns || 0) >= 1 ? '星海孤舟' : '初航见习官';
     }
     const prefix = topElem && elemMap[topElem] ? elemMap[topElem] : '执律';
     const suffix = topForm && formMap[topForm] ? formMap[topForm] : '航志客';
     return prefix + '·' + suffix;
+  }
+
+  function unlockClue(clueId, payload) {
+    if (!clueId || !payload) return false;
+    state.pioneerClues = state.pioneerClues || {};
+    const firstTime = !state.pioneerClues[clueId];
+    if (firstTime) {
+      state.pioneerClues[clueId] = payload;
+      state.dynamicTitle = computeDynamicTitle(state);
+      save();
+    }
+    return firstTime;
   }
 
   function getBrokenSlipArchive() {
@@ -350,6 +370,7 @@
     clearedVol1Count,
     clearedVol2Count,
     computeDynamicTitle,
+    unlockClue,
     getBrokenSlipArchive,
     recordRunEnd,
     startFrameBonus: () => getTalentLv('startFrame'),

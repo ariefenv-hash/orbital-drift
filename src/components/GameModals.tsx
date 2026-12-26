@@ -118,27 +118,47 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
         subtitle={`${nodeTransition.chapterTitle} · ${isVol2Transit ? '慢旅停泊随心 · 律框与体式全程继承' : '章内全部航律框、扩容与词条全程继承'}`}
       >
         <div className="flex flex-col gap-3.5 py-1">
-          <AospCard variant="tonal" className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]" data-cine-anim="true" data-cine-step="1">
+          <AospCard variant="tonal" className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
             <span>{isVol2Transit ? '停泊补给与修整已入账：' : '过境整备补给已到账：'}</span>
             <span className="font-mono-code font-semibold tabular-nums" style={{ color: 'var(--md-sys-color-tertiary)' }}>
               +{nodeTransition.bonusCrystals} 星尘 · +{nodeTransition.healAmt} 耐久 · +15 护盾
             </span>
           </AospCard>
 
-          <AospCard variant="filled" className="p-4 flex flex-col gap-1.5" data-cine-anim="true" data-cine-step="2">
+          <AospCard
+            variant="filled"
+            className="p-4 flex flex-col gap-2 fv-scope-settle"
+            style={{
+              animation: 'aospDialogIn calc(280ms * var(--m3e-motion-scale, 1)) cubic-bezier(0.05, 0.7, 0.1, 1) both',
+            }}
+          >
             <div className="font-mono-code text-[11px]" style={{ color: 'var(--md-sys-color-primary)' }}>
               {isVol2Transit ? `下一折 (${nodeTransition.progress})` : `下一航段 (${nodeTransition.progress})`}
             </div>
-            <div className="text-[16px] font-semibold">{nodeTransition.nextLabel}</div>
-            <div className="text-[12px] leading-relaxed" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-              {isVol2Transit ? '游记意象' : '航段目标'}：{nodeTransition.nextObjective}
-            </div>
+            <div className="text-[16px] font-semibold font-display">{nodeTransition.nextLabel}</div>
+            {nodeTransition.bridgeProse && (
+              <p className="text-[13px] leading-relaxed" style={{ color: 'var(--md-sys-color-on-surface)' }}>
+                {nodeTransition.bridgeProse}
+              </p>
+            )}
+            {nodeTransition.verse && (
+              <div className="font-stele text-[12px] pt-0.5" style={{ color: 'var(--md-sys-color-tertiary)' }}>
+                「{nodeTransition.verse}」
+              </div>
+            )}
+            <details className="pt-1 text-[12px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+              <summary className="cursor-pointer select-none font-medium" style={{ color: 'var(--md-sys-color-primary)' }}>
+                {isVol2Transit ? '游记意象' : '航段目标'}
+              </summary>
+              <div className="pt-1.5 leading-relaxed">{nodeTransition.nextObjective}</div>
+            </details>
           </AospCard>
 
-          <div className="flex flex-wrap items-center justify-end gap-2.5" data-cine-anim="true" data-cine-step="3">
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
             <AospButton
               variant="tonal"
               size="md"
+              aria-label="打开规则编排与补给站"
               icon={<Layers size={15} />}
               onClick={() => UI.openAssemble('assemble')}
             >
@@ -147,6 +167,7 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
             <AospButton
               variant="filled"
               size="md"
+              aria-label="确认启航进入下一航段"
               icon={<ArrowRight size={15} />}
               onClick={() => UI.nextNode?.()}
             >
@@ -245,11 +266,13 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
     const steles = CFG.SETTLEMENT_STELES || {};
     const steleKey = (isCh6Win || isVol2Win)
       ? 'portae_patent'
-      : newBest || victory
-        ? 'iter_perpetuum'
-        : game.mode === 'endless'
-          ? 'ultra_limen'
-          : 'ex_fragmentis';
+      : (victory && stageDef?.vol === 2)
+        ? (stageDef.id === 'stage_11' ? 'xinghai_mirror' : (stageDef.order % 2 === 0 ? 'guanhua' : 'wenjin'))
+        : newBest || victory
+          ? (victory && stageDef?.order === 1 ? 'wenjin' : 'iter_perpetuum')
+          : game.mode === 'endless'
+            ? 'ultra_limen'
+            : 'ex_fragmentis';
     const stele = steles[steleKey] || {
       latin: 'EX FRAGMENTIS',
       title: '残简回收 · 蓄势再起',

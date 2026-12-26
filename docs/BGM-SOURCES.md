@@ -1,41 +1,44 @@
 # 星墟 · 轨道航志 —— 场景背景音轨清单（BGM Sources）
 
-> **来源与授权声明**：本仓 `public/audio/` 现已实装 **6 轨**完整 Ogg Vorbis（`.ogg`）可无缝循环背景音乐（第 16 轮 4 轨基础场景 + **第 18 轮第二星卷慢旅 2 轨**）。音轨乐谱为本项目原创作曲，在 Linux 容器内通过从 **Debian Bookworm 官方仓库** 下载的预编译二进制包 **`fluidsynth` (`2.3.1-2`)** 与 MIT 协议音源包 **`fluidr3mono-gm-soundfont` (`2.315-7`)** 离线渲染为双轮回 WAV 并做循环交叉平滑与双遍线性 `loudnorm`（`I=-16:TP=-1.5`）实现零接缝跃变衔接，再由系统 `ffmpeg 4.4.2`（`libvorbis`，`44.1 kHz` 立体声）编码压缩；**未使用任何未授权第三方商业成品音频**。
->
-> **第 18 轮卷二配乐工艺说明**：卷二两轨（`bgm_vol2_astrolabe`、`bgm_vol2_quies`）由仓内无外部依赖渲染脚本 `scripts/render-vol2-bgm.py`（纯 Python 标准库生成多声道 SMF MIDI + FluidSynth 分轨输出 + ffmpeg 分轨均衡/延时处理 + 10ms 循环接缝交叉淡变 + 两遍线性 EBU R128 响度均衡）离线生成，且严格控制单轨 `<= 600 KB`，庞大 SF3 音色库不随仓入库。
->
-> **推送状态更正（第 16 轮整合）**：第 16 轮 4 轨已随 `main` / `gh-pages` 一并推送上线，包内「未推送」标注为当时状态；`PORTING-NOTES.md` 与 README 历史轮次正文保留原貌，仅在此声明当前状态。
+> **第 22 轮全量 CC0 实录重编排声明**：本仓 `public/audio/` 全部 **8 轨**可无缝循环 Ogg Vorbis（`.ogg`）背景音乐已统一由 **GitHub 上公开、无版权争议的 CC0 1.0 Public Domain 真实乐器多采样录音**重新编排并离线渲染（彻底替代此前 FluidSynth SF3 合成音色，消除高音区合成器露馅感）。全部渲染工具均为仓内自包含脚本：`scripts/cc0_sampler.c`（4 点 Hermite 重采样 + 立体声 Freeverb 厅堂混响 + 双轮回无缝循环 + 软限幅）与 `scripts/render-cc0-bgm.py`（并发下载 + 8 首全新编曲 + `ffmpeg` 双遍线性 `loudnorm=I=-16:TP=-2.2` → `libvorbis`）。**全部单轨 ≤ 560 KB，总体积 3.79 MB**，零商业版权素材、零外部运行时依赖、SF3 / 临时采样缓存不随仓入库。
 
 ---
 
 ## 音轨注册表（唯一真源：`src/core/config.js` → `FW.CFG.BGM_TRACKS`）
 
-| 轨道 ID | 曲名 | 绑定场景 | 文件路径 | 节拍 / 调性编排 | 时长 / 体积 | 状态 |
+| 轨道 ID | 曲名 | 绑定场景 | 文件路径 | CC0 实录乐器编配 | 时长 / 体积 | 状态 |
 |---|---|---|---|---|---|---|
-| `bgm_hub` | 航港静候 · Ad Portum | 锚礁 / 星路 / 断简 / 烙印 / 星象 | `public/audio/bgm_hub.ogg` | 68 BPM · 16 小节 D Dorian 氛围电钢、竖琴与钢片琴 | 56.47s · ~736 KB | **已实装** |
-| `bgm_assemble` | 织律幽思 · Textura Legis | 织律 / 星尘行商 | `public/audio/bgm_assemble.ogg` | 84 BPM · 16 小节 A Dorian 十三弦筝（Koto）、马林巴与拨弦织机脉冲 | 45.71s · ~722 KB | **已实装** |
-| `bgm_combat` | 星墟巡航 · Cursus Stellatus | 实时星域航行战斗 | `public/audio/bgm_combat.ogg` | 118 BPM · 24 小节 E Minor 合成贝斯、铜管齐奏与电子主旋律 | 48.81s · ~922 KB | **已实装** |
-| `bgm_settle` | 刻碑归港 · Stela Finis | 战局结算碑铭页 | `public/audio/bgm_settle.ogg` | 60 BPM · 12 小节 C Major / A Minor 管钟、圆号与慢板弦乐合唱 | 48.00s · ~670 KB | **已实装** |
-| `bgm_vol2_astrolabe` | 璇玑拾遗 · Astrolabium | 第二星卷第 07 / 08 / 11 章及对应母题无尽 | `public/audio/bgm_vol2_astrolabe.ogg` | 72 BPM · 12 小节 D Dorian 穿插五声 · 十三弦筝/竖笛/马林巴与 >2.5kHz 钢片琴镜像卡农 | 40.00s · ~582 KB | **已实装（第 18 轮）** |
-| `bgm_vol2_quies` | 止水重韵 · Quies et Echo | 第二星卷第 09 / 10 / 12 章及对应母题无尽 | `public/audio/bgm_vol2_quies.ogg` | 64 BPM · 12 小节 F Lydian 清商调 · 弱音大钢琴/管钟留白与双声道回声波纹 | 45.00s · ~556 KB | **已实装（第 18 轮）** |
+| `bgm_hub` | 航港静候 · Ad Portum | 锚礁 / 星路 / 断简 / 烙印 / 星象 | `public/audio/bgm_hub.ogg` | 竖琴 / 立式钢琴 / 大提琴 / 圆号（68 BPM） | 43.64s · 526.2 KB | **已实装（CC0 实录）** |
+| `bgm_assemble` | 织律幽思 · Textura Legis | 织律 / 星尘行商 | `public/audio/bgm_assemble.ogg` | 拨弦大提琴 / 断奏小提琴 / 单簧管 / 钟琴（84 BPM） | 46.83s · 559.4 KB | **已实装（CC0 实录）** |
+| `bgm_combat` | 星墟巡航 · Cursus Stellatus | 实时星域航行战斗 | `public/audio/bgm_combat.ogg` | 弦乐群 / 圆号 / 长笛 / 竖琴高能合奏（118 BPM） | 50.53s · 417.7 KB | **已实装（CC0 实录）** |
+| `bgm_settle` | 刻碑归港 · Stela Finis | 战局结算碑铭页 | `public/audio/bgm_settle.ogg` | 立式钢琴 / 大提琴 / 洞箫 / 钟琴（60 BPM） | 49.66s · 435.4 KB | **已实装（CC0 实录）** |
+| `bgm_vol2_astrolabe` | 璇玑拾遗 · Astrolabium | 第二星卷第 07 / 08 / 11 章及对应母题无尽 | `public/audio/bgm_vol2_astrolabe.ogg` | 古筝 / 竖琴 / 长笛 / 钟琴镜像卡农（72 BPM） | 50.53s · 431.3 KB | **已实装（CC0 实录）** |
+| `bgm_vol2_quies` | 止水重韵 · Quies et Echo | 第二星卷第 09 章 | `public/audio/bgm_vol2_quies.ogg` | 立式钢琴 / 手钟 / 洞箫留白回声（64 BPM） | 51.43s · 499.5 KB | **已实装（CC0 实录）** |
+| `bgm_sinic_guqin` | 松风止水 · Guzheng & Xiao | 第二星卷第 10 章及 `silent_zone` 无尽母题 | `public/audio/bgm_sinic_guqin.ogg` | 纯中式 E 羽五声：古筝 / 洞箫 / 木鱼（60 BPM） | 48.89s · 514.6 KB | **已实装（CC0 实录）** |
+| `bgm_western_observatory` | 子夜天文台 · Nocturne | 第二星卷第 12 章及 `anti_meter` 无尽母题 | `public/audio/bgm_western_observatory.ogg` | 纯西洋 F Lydian 三拍子：竖琴 / 钢琴 / 圆号 / 单簧管（68 BPM） | 42.35s · 493.9 KB | **已实装（CC0 实录）** |
 
 ---
 
-## 离线渲染工具链与许可证溯源
+## CC0 1.0 真实采样库来源与许可证溯源
 
-1. **合成器二进制包（Debian 12 Bookworm `main/amd64`）**：
-   - `fluidsynth` (`2.3.1-2`) + `libfluidsynth3` (`2.3.1-2`) 及运行时共享库（从 `https://deb.debian.org/debian/pool/main/...` 拉取并解包运行）
-   - 协议：**LGPL-2.1+**
-2. **通用 MIDI 音源（Debian 12 Bookworm `main/all`）**：
-   - 包名：`fluidr3mono-gm-soundfont` (`2.315-7`) → `FluidR3Mono_GM.sf3`
-   - 版权：Mono 版 Copyright © 2014–2017 Michael Cowgill；原版 Fluid (R3) GM SoundFont Copyright © 2000–2002, 2008 Frank Wen
-   - 协议：**MIT License**（允许自由渲染、修改并随项目分发衍生成品音轨）
-3. **编码与响度均衡**：
-   - `ffmpeg 4.4.2`（`libvorbis`，44100 Hz，双声道，`loudnorm` 真峰值目标 `TP=-1.5 dBFS`，4 轨实测 `-1.5 ~ -4.7 dBFS`，无削波失真）
+1. **XSXB-Band-Samples** — `https://github.com/sparklecatta-lang/XSXB-Band-Samples`
+   - 协议：**CC0 1.0 Universal（Public Domain Dedication）**（已核对仓内 `LICENSE`）
+   - 使用乐器：`guzheng`（古筝，15 个音区）、`xiao`（洞箫，19 个音区）
+   - 音高核验：标准 MIDI 音高（`oct_offset = 0`）
+2. **VSCO 2 Community Edition (VSCO-2-CE)** — `https://github.com/sgossner/VSCO-2-CE`
+   - 协议：**CC0 1.0 Universal（Public Domain Dedication）**
+   - 使用乐器：`harp`（竖琴，23）、`piano` Upright Nr1（立式钢琴，13）、`flute`（长笛，10）、`clarinet`（单簧管，11）、`cello`（大提琴，13）、`cello_pizz`（拨弦大提琴，13）、`violin`（小提琴，11）、`violin_spic`（断奏小提琴，11）、`horn`（圆号，8）
+   - 音高核验：经自相关测频，`harp` / `piano` 为标准 MIDI（`oct_offset = 0`），管弦乐器组按 Yamaha C3=60 标定（`oct_offset = 1`）
+3. **Versilian Community Sample Library (VCSL)** — `https://github.com/sgossner/VCSL`
+   - 协议：**CC0 1.0 Universal（Public Domain Dedication）**
+   - 使用乐器：`glock`（钟琴，6）、`chimes` / `vibe` Hand Chimes（手钟，19）、`woodblock`（木鱼，2）
+   - 音高核验：`Hand Chimes` 实测偏高 1 个八度，已在渲染清单中按 `oct_offset = 1`（`+12` 半音）修正。
 
 ---
 
-## 引擎运行与降级规范（`src/core/audio.js`）
-1. **独立通道**：BGM 通过专属 `bgmGain`（`0.55`）接入 `master`（`0.32 * volume`），不占用合成 SFX 的 `MAX_VOICES = 24` 并发配额，与 14 项实时合成音效清晰分层。
-2. **页面隐身暂停**：监听 `document.visibilitychange`，页面退入后台自动 `ctx.suspend()`，切回前台自动恢复。
-3. **异常静默降级**：首次用户交互解锁 `AudioContext` 后按当前场景自动拉取并无缝 `loop` 播放对应 `audio/*.ogg`；若遇极端离线损坏或解码失败，引擎将对应轨道标记为 `fallback` 并停止重复请求，**绝不抛出未捕获异常或阻塞 14 项实时合成 SFX**。
+## 离线渲染与编码规范
+
+- **采样器与编排脚本**：`scripts/cc0_sampler.c`（`gcc -O2 -lm` 编译）+ `scripts/render-cc0-bgm.py`
+- **编码与响度均衡**：`ffmpeg 4.4.2`（`libvorbis -q:a 3.5`，44100 Hz 立体声，双遍线性 `loudnorm=I=-16:TP=-2.2`）
+- **实测响度与真峰值**：全 8 轨 `I = -15.99 ~ -16.16 LUFS`，`TP = -1.33 ~ -3.38 dBTP`，无缝循环无削波。
+- **运行期交叉淡入淡出**（`src/core/audio.js`）：每轨独立增益节点，`0.28s` 线性淡出 / `0.65s` 线性淡入，与 24 声道合成 SFX 隔离；解码异常时静默降级至 `fallback`。

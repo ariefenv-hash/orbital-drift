@@ -204,7 +204,7 @@
       nodeLabel: curNode ? curNode.label : '',
       nodeObjective: curNode ? curNode.objective : '',
       nodeProg: computeNodeProg(game, st),
-      departureReady: !!(game.vol2 && game.vol2.departureReady),
+      departureReady: !!(game.vol2 && game.vol2.departureReady) || !!game.ch2DepartureReady,
       vol2ExploreText: (curNode && curNode.type === 'explore' && game.vol2) ? (game.vol2.prog + '/' + game.vol2.goal) : '',
       shipName: (Meta && Meta.state && Meta.state.shipName) || '无名孤舟',
       shipMotto: (Meta && Meta.state && Meta.state.shipMotto) || '',
@@ -355,22 +355,26 @@
   function pushInterlude(groupKey, extra) {
     const pool = CFG && CFG.INTERLUDES && CFG.INTERLUDES[groupKey];
     if (!Array.isArray(pool) || !pool.length) return;
+    const reqId = extra && extra.interludeId;
+    const cdKey = reqId || groupKey;
     const now = performance.now();
-    if (now - (lastInterludeAt[groupKey] || 0) < 18000) return;
-    lastInterludeAt[groupKey] = now;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const minGap = reqId ? 1500 : 18000;
+    if (now - (lastInterludeAt[cdKey] || 0) < minGap) return;
+    lastInterludeAt[cdKey] = now;
+    const pick = (reqId && pool.find(x => x.id === reqId)) || pool[Math.floor(Math.random() * pool.length)];
     interludeCur = {
       ...pick,
       groupKey,
       sub: (extra && extra.sub) || '',
       stamp: now,
     };
+    const showMs = Array.isArray(pick.beats) && pick.beats.length >= 2 ? 3200 : 4500;
     if (interludeTimer) clearTimeout(interludeTimer);
     interludeTimer = setTimeout(() => {
       interludeCur = null;
       interludeTimer = null;
       notify();
-    }, 4500);
+    }, showMs);
     notify();
   }
 
@@ -386,7 +390,7 @@
 
   FW.UI = {
     init, hud, toast, pushLog, renderOverlay, fmt, getSnapshot,
-    pushInterlude, dismissInterlude,
+    pushInterlude, dismissInterlude, skipInterlude: dismissInterlude,
     subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);

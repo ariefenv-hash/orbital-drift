@@ -20,12 +20,29 @@
     custom: { label:'取色结果',   hex:null,       note:'壁纸 / 系统色 QuantizerWsmeans + Score 取种' },
   };
   const STYLE_LABELS = {
-    tonal_spot: '主要动态 · Tonal Spot',
-    spritz:     '主要中性 · Spritz',
-    vibrant:    '主要鲜艳 · Vibrant',
-    expressive: '主要炫彩 · Expressive',
+    tonal_spot:    '主要动态 · Tonal Spot',
+    spritz:        '主要中性 · Spritz',
+    vibrant:       '主要鲜艳 · Vibrant',
+    expressive:    '主要炫彩 · Expressive',
+    monochromatic: '拓展·单色 · Monochrome',
+    rainbow:       '拓展·彩虹 · Rainbow',
+    fidelity:      '拓展·保真 · Fidelity',
+    content:       '拓展·内容 · Content',
+    fruit_salad:   '拓展·果盘 · Fruit Salad',
+    cmf:           '拓展·CMF · Cmf',
   };
-  const STYLE_SHORT = { tonal_spot:'Tonal Spot', spritz:'Spritz', vibrant:'Vibrant', expressive:'Expressive' };
+  const STYLE_SHORT = {
+    tonal_spot: 'Tonal Spot',
+    spritz: 'Spritz',
+    vibrant: 'Vibrant',
+    expressive: 'Expressive',
+    monochromatic: 'Mono',
+    rainbow: 'Rainbow',
+    fidelity: 'Fidelity',
+    content: 'Content',
+    fruit_salad: 'Fruit',
+    cmf: 'CMF',
+  };
 
   const T = {
     state: { seed:'teal', style:'tonal_spot', dark:true, followSystem:false, monochrome:false, hueShift:0,

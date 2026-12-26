@@ -24,6 +24,7 @@
 (function () {
   const FW = (window.FW = window.FW || {});
   const KEY = 'frostwaste.fonts.v1';
+  const SUITE_KEY = 'frostwaste.fontSuite.v1';
 
   const CDNS = [
     { name: '屏显臻宋', href: 'https://fontsapi.zeoseven.com/79/main/result.css' },
@@ -35,8 +36,13 @@
 
   let enabled = true;
   try { if (localStorage.getItem(KEY) === 'off') enabled = false; } catch (err) {}
+  let initialSuite = 'standard';
+  try {
+    const savedSuite = localStorage.getItem(SUITE_KEY);
+    if (savedSuite) initialSuite = savedSuite;
+  } catch (err) {}
 
-  const status = { local: 'pending', remote: 'off', loaded: [], failed: [], preset: 'hub' };
+  const status = { local: 'pending', remote: 'off', loaded: [], failed: [], preset: 'hub', suite: 'standard' };
   const cdnLinks = [];
 
   function inject(href, tag, onDone) {
@@ -102,11 +108,33 @@
     return spec;
   }
 
+  function applySuite(suiteId) {
+    const suites = FW.CFG && FW.CFG.FONT_SUITES;
+    const validId = (suites && suites[suiteId]) ? suiteId : 'standard';
+    const suite = (suites && suites[validId]) || null;
+    const root = document.documentElement;
+    status.suite = validId;
+    if (suite && suite.scopes) {
+      for (const scope of ['hub', 'combat', 'codex', 'verse', 'settle', 'mono']) {
+        const s = suite.scopes[scope];
+        if (!s) continue;
+        root.style.setProperty(`--fv-${scope}-wght`, String(s.wght));
+        root.style.setProperty(`--fv-${scope}-wdth`, String(s.wdth));
+        root.style.setProperty(`--fv-${scope}-rond`, String(s.rond));
+      }
+    }
+    root.dataset.fontSuite = validId;
+    try { localStorage.setItem(SUITE_KEY, validId); } catch (err) {}
+    return suite;
+  }
+
   FW.Fonts = {
     get enabled() { return enabled; },
     status: () => ({ ...status, loaded: [...status.loaded], failed: [...status.failed] }),
     applyPreset,
     currentPreset: () => status.preset,
+    applySuite,
+    currentSuite: () => status.suite,
     setEnabled(v) {
       enabled = !!v;
       try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch (err) {}
@@ -124,5 +152,6 @@
   loadLocal();
   loadRemote();
   applyPreset('hub');
+  applySuite(initialSuite);
 })();
 
