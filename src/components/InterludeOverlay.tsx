@@ -151,7 +151,7 @@ export const InterludeOverlay: React.FC<InterludeOverlayProps> = ({ snapshot }) 
             e.stopPropagation();
             UI?.dismissInterlude?.();
           }}
-          className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer hover:opacity-80"
+          className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer hover:opacity-80 relative before:absolute before:-inset-[12px] before:content-[''] before:rounded-full"
           style={{
             backgroundColor: 'var(--md-sys-color-surface-container-highest)',
             color: 'var(--md-sys-color-on-surface-variant)',

@@ -824,6 +824,12 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                   const collectedCount = archive.filter((a) => a.collected).length;
                   const discoveredForms = Object.keys(metaState?.formsDiscovered || {}).length;
                   const totalForms = Object.keys(CFG.VERSE_FORMS || {}).length;
+                  const noteCounts: Record<string, number> = {};
+                  for (const a of archive) {
+                    if (a.clueNote) noteCounts[a.clueNote] = (noteCounts[a.clueNote] || 0) + 1;
+                  }
+                  const sharedEntry = Object.entries(noteCounts).sort((a, b) => b[1] - a[1])[0];
+                  const sharedClueNote = sharedEntry && sharedEntry[1] >= 2 ? sharedEntry[0] : '';
                   return archive.length > 0 ? (
                     <AospCard variant="filled" className="p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -834,6 +840,11 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                           <div className="text-[11px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
                             随第一星卷破关收束先驱残句，依据常用元素与诗律体式自动演算第二船号（D 层二创设定）
                           </div>
+                          {sharedClueNote && (
+                            <div className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                              {sharedClueNote}
+                            </div>
+                          )}
                         </div>
                         <div className="font-mono-code text-[11px] tabular-nums" style={{ color: 'var(--md-sys-color-primary)' }}>
                           断简 {collectedCount}/{archive.length} · 体式已演 {discoveredForms}/{totalForms}
@@ -873,9 +884,11 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                             >
                               {entry.displayVerse}
                             </div>
-                            <div className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
-                              {entry.clueNote}
-                            </div>
+                            {entry.clueNote && entry.clueNote !== sharedClueNote && (
+                              <div className="text-[11px] mt-1 leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                                {entry.clueNote}
+                              </div>
+                            )}
                           </div>
                         ))}
                       </div>

@@ -98,9 +98,12 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
     quests: 'meta',
     puzzle: 'codex',
   };
-  const navItems: any[] = CFG.NAV_MODEL || [];
+  const inActiveRun = Boolean(started && !over);
+  const allNavItems: any[] = CFG.NAV_MODEL || [];
+  const navItems: any[] = allNavItems.filter((n) => n.id !== 'shop' || inActiveRun);
   const rawId = modal === 'start' ? tab || 'hub' : modal;
-  const activeNav = aliases[rawId] || (navItems.some((n) => n.id === rawId) ? rawId : tab || 'hub');
+  const resolvedId = aliases[rawId] || (allNavItems.some((n) => n.id === rawId) ? rawId : tab || 'hub');
+  const activeNav = resolvedId === 'shop' && !inActiveRun ? 'hub' : resolvedId;
   const currentMeta = navItems.find((n) => n.id === activeNav) || navItems[0];
 
   const codexSub = navSubTab?.codex || (modal === 'puzzle' ? 'puzzle' : 'lore');
@@ -151,17 +154,18 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
       {/* Unified Navigation Bar (<600dp bottom fixed bar, >=600dp left vertical rail) */}
       <nav
         aria-label="星墟主导航"
-        className="order-3 min-[600px]:order-1 shrink-0 flex flex-row min-[600px]:flex-col items-center justify-around min-[600px]:justify-start min-[840px]:items-stretch gap-1 min-[600px]:gap-1.5 px-1.5 py-1.5 min-[600px]:py-3 min-[600px]:w-[82px] min-[840px]:w-[200px] min-[840px]:px-2 pb-safe-nav z-20 fv-scope-hub"
+        className="order-3 min-[600px]:order-1 shrink-0 flex flex-row min-[600px]:flex-col items-center justify-around min-[600px]:justify-start min-[840px]:items-stretch gap-1 min-[600px]:gap-1.5 px-1.5 py-1 min-[600px]:py-3 min-[600px]:w-[82px] min-[840px]:w-[200px] min-[840px]:px-2 pb-safe-nav z-20 fv-scope-hub"
         style={{
           backgroundColor: 'var(--md-sys-color-surface-container-low)',
           borderTop: '1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent)',
           borderRight: '1px solid color-mix(in srgb, var(--md-sys-color-outline-variant) 45%, transparent)',
+          paddingLeft: 'max(6px, env(safe-area-inset-left, 0px))',
         }}
       >
         <button
           type="button"
           onClick={() => UI.navigate('hub')}
-          className="hidden min-[600px]:flex flex-col items-center justify-center mb-2 cursor-pointer"
+          className="hidden min-[600px]:flex flex-col items-center justify-center mb-2 cursor-pointer min-h-[48px]"
           title={CFG.NAME}
         >
           <A17PatchEmblem size={38} animate={false} />
@@ -175,7 +179,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
               key={item.id}
               type="button"
               onClick={() => UI.navigate(item.id)}
-              className="aosp-ripple flex flex-col items-center justify-center gap-0.5 min-w-[44px] min-[600px]:w-[68px] min-[840px]:w-full min-[840px]:flex-row min-[840px]:justify-start min-[840px]:gap-3 min-[840px]:px-3 min-[840px]:py-2.5 cursor-pointer transition-all"
+              className="aosp-ripple flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] flex-1 min-[600px]:flex-none min-[600px]:w-[68px] min-[600px]:min-h-[52px] min-[840px]:w-full min-[840px]:flex-row min-[840px]:justify-start min-[840px]:gap-3 min-[840px]:px-3 min-[840px]:py-2.5 cursor-pointer transition-all"
               style={{
                 borderRadius: 'calc(14px * var(--m3e-shape-scale, 1))',
                 backgroundColor: isActive
@@ -503,8 +507,8 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
               <RuleAssembler snapshot={snapshot} embeddedTab="assemble" />
             )}
 
-            {/* 4. SHOP (行商) */}
-            {activeNav === 'shop' && (
+            {/* 4. SHOP (行商 · 仅航程进行中开放) */}
+            {activeNav === 'shop' && inActiveRun && (
               <RuleAssembler snapshot={snapshot} embeddedTab="shop" />
             )}
 
@@ -544,7 +548,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
             {/* 7. THEME & FONT MATRIX (星象) */}
             {activeNav === 'theme' && (
               <div className="split-scene-grid">
-                <AospStretchList className="flex flex-col gap-3">
+                <div className="flex flex-col gap-3">
                   <AospCard variant="tonal" className="p-4 flex flex-col gap-3">
                     <div className="flex items-center gap-2">
                       <Type size={16} style={{ color: 'var(--md-sys-color-primary)' }} />
@@ -689,7 +693,7 @@ export const NavShell: React.FC<NavShellProps> = ({ snapshot }) => {
                       已内置 {bgmTracks.length} 轨 Ogg Vorbis 场景配乐（FluidSynth + MIT FluidR3Mono 音源渲染），按航行/织律/锚礁/碑铭/卷二慢旅与中式·西洋独立声景自动无缝切换；解码异常时自动静默回退，不影响实时合成 SFX。
                     </div>
                   </AospCard>
-                </AospStretchList>
+                </div>
 
                 <div className="min-w-0">
                   <RuleAssembler snapshot={snapshot} embeddedTab="theme" />

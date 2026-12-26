@@ -55,9 +55,23 @@ type DropHoverTarget = {
   modIndex?: number;
 };
 
+/* 内嵌于 NavShell <main> 时交由外层统一滚动，避免 max-h 二级滚动 */
+const AssemblerScrollArea: React.FC<{
+  embedded: boolean;
+  modalCls: string;
+  children: React.ReactNode;
+}> = ({ embedded, modalCls, children }) =>
+  embedded ? (
+    <div className="pr-0.5">{children}</div>
+  ) : (
+    <AospStretchList className={modalCls}>{children}</AospStretchList>
+  );
+
 export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embeddedTab }) => {
-  const { sel, tab, navSubTab, game } = snapshot;
-  const activeTab = embeddedTab || tab || 'assemble';
+  const { sel, tab, navSubTab, game, started, over } = snapshot;
+  const inActiveRun = Boolean(started && !over);
+  const rawTab = embeddedTab || tab || 'assemble';
+  const activeTab = rawTab === 'shop' && !inActiveRun && !embeddedTab ? 'assemble' : rawTab;
   const assembleMode: 'slots' | 'flow' = navSubTab?.assemble === 'flow' ? 'flow' : 'slots';
   const theme = useAospTheme();
   const FW = (window as any).FW || {};
@@ -260,12 +274,16 @@ export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embedded
             onChange={(v) => UI.setTab(v)}
             items={[
               { id: 'assemble', label: '多块语法编排', icon: <Layers size={14} /> },
-              {
-                id: 'shop',
-                label: '星尘补给站',
-                badge: `${game.crystals || 0}`,
-                icon: <ShoppingBag size={14} />,
-              },
+              ...(inActiveRun
+                ? [
+                    {
+                      id: 'shop',
+                      label: '星尘补给站',
+                      badge: `${game.crystals || 0}`,
+                      icon: <ShoppingBag size={14} />,
+                    },
+                  ]
+                : []),
               { id: 'theme', label: '主题快调', icon: <Palette size={14} /> },
             ]}
           />
@@ -693,7 +711,7 @@ export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embedded
                 </div>
               )}
 
-              <AospStretchList className="max-h-[340px] pr-0.5">
+              <AssemblerScrollArea embedded={!!embeddedTab} modalCls="max-h-[340px] pr-0.5">
                 <div className="grid grid-cols-1 gap-2">
                   {filteredItems.length === 0 && (
                     <div className="p-4 text-center text-[12px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
@@ -825,7 +843,7 @@ export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embedded
                     );
                   })}
                 </div>
-              </AospStretchList>
+              </AssemblerScrollArea>
             </AospCard>
           </div>
         </div>
@@ -833,7 +851,19 @@ export const RuleAssembler: React.FC<RuleAssemblerProps> = ({ snapshot, embedded
         </div>
       )}
 
-      {activeTab === 'shop' && (
+      {activeTab === 'shop' && !inActiveRun && (
+        <AospCard variant="tonal" className="p-5 flex flex-col items-start gap-3">
+          <div className="text-[15px] font-semibold">星尘行商仅在航程进行中开放</div>
+          <div className="text-[12px] leading-relaxed" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+            启航进入星章或无尽航程后，即可在航程中呼出行商消耗星尘购入词条、扩容与补给。
+          </div>
+          <AospButton variant="filled" size="sm" onClick={() => UI.navigate('campaign')}>
+            前往星路启航
+          </AospButton>
+        </AospCard>
+      )}
+
+      {activeTab === 'shop' && inActiveRun && (
         <div className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-3 text-[13px]">

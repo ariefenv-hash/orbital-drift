@@ -154,6 +154,44 @@ export const GameModals: React.FC<GameModalsProps> = ({ snapshot }) => {
             </details>
           </AospCard>
 
+          {Array.isArray(snapshot.nodeRewards) && snapshot.nodeRewards.length > 0 && (
+            <AospCard variant="tonal" className="p-3.5 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 text-[12px]">
+                <span className="font-semibold" style={{ color: 'var(--md-sys-color-primary)' }}>
+                  本航段累计遗物匣（待开启 {snapshot.nodeRewards.length} 份）
+                </span>
+                <span className="text-[11px]" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                  {snapshot.nodeRewards[0].label}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {(snapshot.nodeRewards[0].options || []).map((o: any, oi: number) => (
+                  <button
+                    key={oi}
+                    type="button"
+                    onClick={() => UI.pickNodeReward?.(0, oi)}
+                    className="aosp-ripple text-left p-2.5 cursor-pointer flex flex-col justify-between gap-1.5 min-h-[44px]"
+                    style={{
+                      borderRadius: 'calc(12px * var(--m3e-shape-scale, 1))',
+                      backgroundColor: 'var(--md-sys-color-surface-container-highest)',
+                      border: `1px solid color-mix(in srgb, ${o.color || 'var(--md-sys-color-primary)'} 48%, transparent)`,
+                    }}
+                  >
+                    <div>
+                      <div className="text-[10px] font-mono-code" style={{ color: o.color || 'var(--md-sys-color-primary)' }}>
+                        {o.kindLabel}{o.badge ? ` · ${o.badge}` : ''}
+                      </div>
+                      <div className="text-[13px] font-semibold mt-0.5">{o.label}</div>
+                    </div>
+                    <div className="text-[10px] leading-snug" style={{ color: 'var(--md-sys-color-on-surface-variant)' }}>
+                      {o.desc}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </AospCard>
+          )}
+
           <div className="flex flex-wrap items-center justify-end gap-2.5">
             <AospButton
               variant="tonal"

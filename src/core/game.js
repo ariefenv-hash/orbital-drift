@@ -22,7 +22,7 @@
     worldObjs: [], hazards: [], orbitalSats: [],
     particles: [], floats: [], rings: [], chains: [],
     crystals: 0, kills: 0, bossDown: 0, bossK: 0, bossAlive: 0, reactions: 0,
-    nextBossAt: CFG.BOSS_INTERVAL, bossQueue: [], rewardKills: 0, rewardPending: [],
+    nextBossAt: CFG.BOSS_INTERVAL, bossQueue: [], rewardKills: 0, rewardPending: [], nodeRewards: [], lastRewardAt: -999,
     spawnAcc: 0, nearAcc: 0, saveAcc: 0,
     shake: 0, flash: 0,
     shop: [], refreshCount: 0,
@@ -1025,7 +1025,7 @@
     G.tutorialStep = 0; G.tutorialSkipped = false;
     G.autopilot = { active: false, manualDisabled: false, mode: 'combat', phase: 'IDLE' };
     G.nextBossAt = (G.stageMod && G.stageMod.bossInterval) ? G.stageMod.bossInterval : CFG.BOSS_INTERVAL;
-    G.bossQueue = []; G.rewardKills = 0; G.rewardPending = [];
+    G.bossQueue = []; G.rewardKills = 0; G.rewardPending = []; G.nodeRewards = []; G.lastRewardAt = -999;
     G.crystals = CFG.BALANCE.startCrystals + (Meta ? Meta.crystalBonus() : 0);
     G.refreshCount = 0; G.spawnAcc = 0; G.nearAcc = 0; G.saveAcc = 0;
     G.bountiesClaimed = {};
@@ -1218,8 +1218,10 @@
     G.paused = !G.started || G.over || !!G.modal;
     UI.renderOverlay(G);
     if (G.rewardPending.length && !G.over && !G.modal) {
-      const r = G.rewardPending.shift();
-      G.offerReward(r);
+      if (G.mode !== 'campaign' && (G.time - (G.lastRewardAt ?? -999)) >= 16) {
+        const r = G.rewardPending.shift();
+        G.offerReward(r);
+      }
     }
   };
 
@@ -1353,6 +1355,10 @@
   }
 
   G.refreshShop = function (free) {
+    if (!G.started || G.over) {
+      if (!free) UI.toast('行商仅在航程进行中开放');
+      return;
+    }
     if (!free) {
       const c = G.refreshPrice();
       if (G.crystals < c) { UI.toast('星尘不足，无法刷新'); return; }
@@ -1376,6 +1382,7 @@
   }
 
   G.buy = function (i) {
+    if (!G.started || G.over) { UI.toast('行商仅在航程进行中开放'); return; }
     const it = G.shop[i];
     if (!it || it.sold) return;
     if (G.crystals < it.price) { UI.toast('星尘不足'); return; }
@@ -1562,9 +1569,38 @@
     }
   }
 
+  G.queueNodeReward = function (reason) {
+    if (G.over) return;
+    if (!Array.isArray(G.nodeRewards)) G.nodeRewards = [];
+    const options = rewardPool(reason);
+    const label = reason === 'boss' ? '星核伏诛' : '累计击败 ' + CFG.REWARD_KILL_STEP + ' 名敌人';
+    G.nodeRewards.push({ reason, label, options });
+    UI.toast('遗物匣已暂存（' + G.nodeRewards.length + '），航段结算时一并开启', 'ok');
+    UI.pushLog('遗物匣暂存 · ' + label + '（共 ' + G.nodeRewards.length + '）', 'ok');
+  };
+
+  G.pickNodeReward = function (batchIdx, optIdx) {
+    if (!Array.isArray(G.nodeRewards) || !G.nodeRewards[batchIdx]) return;
+    const batch = G.nodeRewards[batchIdx];
+    const o = batch.options && batch.options[optIdx];
+    if (!o) return;
+    grant(o, '遗物匣');
+    G.nodeRewards.splice(batchIdx, 1);
+    G.save();
+  };
+
   G.offerReward = function (reason) {
     if (G.over) return;
+    if (G.mode === 'campaign' && reason === 'kills') {
+      G.queueNodeReward(reason);
+      return;
+    }
     if (G.modal) { G.rewardPending.push(reason); return; }
+    if (reason === 'kills' && (G.time - (G.lastRewardAt ?? -999)) < 16) {
+      G.rewardPending.push(reason);
+      return;
+    }
+    G.lastRewardAt = G.time;
     G.rewardReason = reason === 'boss' ? '星核伏诛' : '累计击败 ' + CFG.REWARD_KILL_STEP + ' 名敌人';
     G.rewardOptions = rewardPool(reason);
     G.openModal('reward');
@@ -1576,7 +1612,9 @@
     grant(o, '遗物匣');
     G.modal = null; G.paused = G.over;
     UI.renderOverlay(G); UI.hud(G, true);
-    if (G.rewardPending.length && !G.over) G.offerReward(G.rewardPending.shift());
+    if (G.rewardPending.length && !G.over && (G.time - (G.lastRewardAt ?? -999)) >= 16) {
+      G.offerReward(G.rewardPending.shift());
+    }
   };
 
   function applyPctDelta(P, key, delta) {

@@ -5,13 +5,13 @@
 > 类原生系统实现可作同源验证，冲突以 AOSP 17 为准。
 
 > **仓库别称（第 14 轮更正）**
-> - **「航志」即本仓** `ariefenv-hash/orbital-drift` 的常用简称，线上 https://ariefenv-hash.github.io/orbital-drift/ ；亦可称「星墟 A17」/「AOSP17 版」。（第 19 轮仓库更名：英文仓名 `orbital-drift`；原 `frostwaste-md3e-aosp17` 由 GitHub 重定向）
+> - **「航志」即本仓** `ariefenv-hash/frostwaste-md3e-aosp17` 的常用简称，线上 https://ariefenv-hash.github.io/frostwaste-md3e-aosp17/ ；亦可称「星墟 A17」/「AOSP17 版」。
 > - 第 13 轮曾把「航志」判给 `frostwaste-md3e`，**该判断有误**：该旧仓已于 2026-12-06 删除（API 返回 404），不再作为相邻仓存在；本对话与历次扩充一直以「航志」称呼本仓。
 > - 「星墟 · 轨道航志 / ORBITAL DRIFT」是**游戏作品名**（D 层设定），「航志包 / 航志宋韵」是仓内功能与字体编排名，均非仓库别称。
 
 来源：用户上传 `frostwaste-md3e-aosp17.zip`（历史初版 67 条目；上一审计包 77 条目；第 12 轮包 92 条目；第 15 轮线上 main 95 文件；**本第 16 轮包 99 条目**）。本仓为**排除模板 + 按原码补齐**后的版本。
 
-> **仓库谱系（第 15 轮删除旧仓后更正）**：历史兄弟仓 `frostwaste-md3e` 已于 2026-12-06 删除（API 返回 404），**本仓 `ariefenv-hash/orbital-drift` 是 frostwaste 系唯一权威源**，不存在「与既有仓相互独立、未覆盖、未合并」的相邻仓关系。第 15 轮曾修正此句，第 16 轮包从旧模板带回，此处再次更正。
+> **仓库谱系（第 15 轮删除旧仓后更正）**：历史兄弟仓 `frostwaste-md3e` 已于 2026-12-06 删除（API 返回 404），**本仓 `ariefenv-hash/frostwaste-md3e-aosp17` 是 frostwaste 系唯一权威源**，不存在「与既有仓相互独立、未覆盖、未合并」的相邻仓关系。第 15 轮曾修正此句，第 16 轮包从旧模板带回，此处再次更正。
 
 ## 排除的模板
 

@@ -20,9 +20,11 @@
 
   let interludeCur = null;
   let interludeTimer = null;
+  let lastGlobalInterludeAt = -1e9;
   const lastInterludeAt = {};
 
   const NAV_IDS = new Set(['hub', 'campaign', 'assemble', 'shop', 'codex', 'meta', 'theme']);
+  const inActiveRun = (g) => !!(g && g.started && !g.over);
   function normalizeNavId(raw) {
     if (!raw) return 'hub';
     const aliases = (CFG && CFG.NAV_ALIASES) || { quickstart: 'hub', start: 'hub', quests: 'meta', puzzle: 'codex' };
@@ -220,6 +222,9 @@
         phase: (game.autopilot && game.autopilot.phase) || 'IDLE',
         mode: (game.autopilot && game.autopilot.mode) || 'combat',
       },
+      isEpilogue: !!(curNode && curNode.type === 'epilogue_ch6'),
+      epiloguePhase: (curNode && curNode.type === 'epilogue_ch6' && game.autopilot && game.autopilot.phase) || '',
+      pendingRewardCount: Array.isArray(game.nodeRewards) ? game.nodeRewards.length : 0,
       commBar: game.commBar ? { ...game.commBar } : null,
       tutorial: {
         active: !!(curNode && curNode.type === 'tutorial' && !game.tutorialSkipped),
@@ -347,10 +352,16 @@
       sel: { ...sel },
       tab,
       navSubTab: { ...navSubTab },
+      inGame: inActiveRun(g),
+      nodeRewards: Array.isArray(g.nodeRewards) ? g.nodeRewards.slice() : [],
       meta: Meta ? { ...Meta.state } : null,
       game: g,
     };
   }
+
+  const DIRECTED_INTERLUDE_GAP = 3500;
+  const GLOBAL_INTERLUDE_GAP = 3500;
+  const GENERAL_INTERLUDE_GAP = 18000;
 
   function pushInterlude(groupKey, extra) {
     const pool = CFG && CFG.INTERLUDES && CFG.INTERLUDES[groupKey];
@@ -358,9 +369,11 @@
     const reqId = extra && extra.interludeId;
     const cdKey = reqId || groupKey;
     const now = performance.now();
-    const minGap = reqId ? 1500 : 18000;
-    if (now - (lastInterludeAt[cdKey] || 0) < minGap) return;
+    const minGap = reqId ? DIRECTED_INTERLUDE_GAP : GENERAL_INTERLUDE_GAP;
+    if (now - lastGlobalInterludeAt < GLOBAL_INTERLUDE_GAP) return;
+    if (now - (lastInterludeAt[cdKey] ?? -1e9) < minGap) return;
     lastInterludeAt[cdKey] = now;
+    lastGlobalInterludeAt = now;
     const pick = (reqId && pool.find(x => x.id === reqId)) || pool[Math.floor(Math.random() * pool.length)];
     interludeCur = {
       ...pick,
@@ -421,7 +434,11 @@
       if (Audio) Audio.unlock();
       if (target === 'puzzle') navSubTab.codex = 'puzzle';
       else if (target === 'quests') navSubTab.meta = 'quests';
-      const norm = normalizeNavId(target);
+      let norm = normalizeNavId(target);
+      if (norm === 'shop' && !inActiveRun(game)) {
+        toast('行商仅在航程进行中开放');
+        norm = 'hub';
+      }
       if (sub) navSubTab[norm] = sub;
       tab = norm;
       applyNavFontPreset(norm);
@@ -435,10 +452,14 @@
     setTab(t) {
       if (t === 'puzzle') navSubTab.codex = 'puzzle';
       else if (t === 'quests') navSubTab.meta = 'quests';
-      const norm = normalizeNavId(t);
+      const game = FW.Game;
+      let norm = normalizeNavId(t);
+      if (norm === 'shop' && !inActiveRun(game)) {
+        toast('行商仅在航程进行中开放');
+        norm = inActiveRun(game) ? 'assemble' : 'hub';
+      }
       tab = norm;
       applyNavFontPreset(norm);
-      const game = FW.Game;
       if (game && game.modal && NAV_IDS.has(normalizeNavId(game.modal)) && game.modal !== 'over' && game.modal !== 'reward' && game.modal !== 'dialogue' && game.modal !== 'node_clear' && game.modal !== 'settings') {
         game.modal = (norm === 'hub' && !game.started) ? 'start' : norm;
       }
@@ -532,6 +553,13 @@
       game.pickReward(index);
       notify();
     },
+    pickNodeReward(batchIdx, optIdx) {
+      const game = FW.Game;
+      if (!game || !game.pickNodeReward) return;
+      game.pickNodeReward(batchIdx, optIdx);
+      hud(game, true);
+      notify();
+    },
     useItem(idx) {
       const game = FW.Game;
       if (!game) return;
@@ -601,7 +629,11 @@
       }
       if (name === 'puzzle') navSubTab.codex = 'puzzle';
       else if (name === 'quests') navSubTab.meta = 'quests';
-      const norm = normalizeNavId(name);
+      let norm = normalizeNavId(name);
+      if (norm === 'shop' && !inActiveRun(game)) {
+        toast('行商仅在航程进行中开放');
+        norm = 'hub';
+      }
       tab = norm;
       applyNavFontPreset(norm);
       const modalName = (norm === 'hub' && !game.started) ? 'start' : norm;
@@ -614,7 +646,11 @@
     openAssemble(tabName) {
       const game = FW.Game;
       if (!game || game.over) return;
-      const norm = tabName ? normalizeNavId(tabName) : 'assemble';
+      let norm = tabName ? normalizeNavId(tabName) : 'assemble';
+      if (norm === 'shop' && !inActiveRun(game)) {
+        toast('行商仅在航程进行中开放');
+        norm = 'assemble';
+      }
       tab = norm;
       applyNavFontPreset(norm);
       if (Audio) Audio.unlock();

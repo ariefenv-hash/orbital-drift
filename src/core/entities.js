@@ -1607,10 +1607,23 @@
         const cx = x + (game.view.w * 0.5 - x) * Math.min(1, eased * 1.15);
         const cy = y + (game.view.h * 0.55 + planetR * 0.72 - y) * Math.min(1, eased * 1.15);
 
-        // 10 圈引力场（参照 A17 VisibleUniverse.drawGravitationalField）
+        // 10 圈引力场（间距按 min(view.w, view.h) 比例缩放，仅绘制屏内可见圈 + 一圈余量）
+        const minSide = Math.min(game.view.w, game.view.h);
+        const ringStep = Math.max(18, minSide * (0.052 + (1 - eased) * 0.032));
+        const vw = game.view.w, vh = game.view.h;
+        const nearX = Math.max(0, Math.min(vw, cx));
+        const nearY = Math.max(0, Math.min(vh, cy));
+        const minDist = Math.hypot(cx - nearX, cy - nearY);
+        const maxDist = Math.max(
+          Math.hypot(cx, cy),
+          Math.hypot(cx - vw, cy),
+          Math.hypot(cx, cy - vh),
+          Math.hypot(cx - vw, cy - vh)
+        );
         ctx.save();
         for (let g = 1; g <= 10; g++) {
-          const gr = planetR + g * (28 + (1 - eased) * 12);
+          const gr = planetR + g * ringStep;
+          if (gr < minDist - ringStep || gr > maxDist + ringStep) continue;
           ctx.strokeStyle = A('#7CECE0', 0.22 * (1 - g / 12));
           ctx.lineWidth = 1.2;
           ctx.beginPath(); ctx.arc(cx, cy, gr, 0, TAU); ctx.stroke();

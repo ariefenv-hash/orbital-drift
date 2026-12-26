@@ -6,9 +6,12 @@
   let current = null;
   let suppressUntil = 0;
   let skipTimer = null;
+  let drainTimer = null;
+  let seq = 0;
   let lastTap = 0;
   let lastX = 0;
   let lastY = 0;
+  const queue = [];
   const subs = new Set();
   const skipSubs = new Set();
 
@@ -16,6 +19,17 @@
   const DOUBLE_TAP_SLOP = 28;
   const SKIP_HOLD_MS = 420;
   const SUPPRESS_MS = 1400;
+  const MAX_QUEUE = 8;
+
+  const PRIORITY = {
+    gate: 4,
+    settle: 4,
+    phase: 3,
+    shatter: 3,
+    linger: 2,
+    node: 2,
+    residue: 1,
+  };
 
   function notify() { for (const fn of subs) { try { fn(current); } catch (e) {} } }
   function body() { return document.body || document.documentElement; }
@@ -29,6 +43,8 @@
     if (FW.Theme && FW.Theme.set) FW.Theme.set({ cinematic: !!v });
     if (!v) {
       current = null;
+      queue.length = 0;
+      if (drainTimer) { clearTimeout(drainTimer); drainTimer = null; }
       notify();
       syncBody();
     }
@@ -38,18 +54,69 @@
     b.classList.toggle('cine-off', !isEnabled() || !!FW.reduced);
   }
 
-  /** 发布一段过程动画，由呈现层消费。被抑制期内直接丢弃。 */
+  function sortQueue() {
+    queue.sort((a, b) => (b._prio - a._prio) || (a._seq - b._seq));
+    if (queue.length > MAX_QUEUE) queue.length = MAX_QUEUE;
+  }
+
+  function scheduleDrain() {
+    if (drainTimer || !queue.length) return;
+    const wait = Math.max(0, suppressUntil - performance.now()) + 16;
+    drainTimer = setTimeout(() => {
+      drainTimer = null;
+      drainNext();
+    }, wait);
+  }
+
+  function drainNext() {
+    if (!isEnabled() || FW.reduced) { queue.length = 0; return; }
+    if (performance.now() < suppressUntil) { scheduleDrain(); return; }
+    if (current || !queue.length) return;
+    current = queue.shift();
+    current.stamp = performance.now();
+    notify();
+  }
+
+  /** 发布一段过程动画，由呈现层消费。带优先级队列；抑制期内入队等待而非丢弃。 */
   function publish(cue) {
     if (!isEnabled() || FW.reduced) return false;
-    if (performance.now() < suppressUntil) return false;
-    current = cue ? { ...cue, stamp: performance.now() } : null;
-    notify();
+    if (!cue) { finish(); return true; }
+    const now = performance.now();
+    const item = {
+      ...cue,
+      stamp: now,
+      _prio: PRIORITY[cue.kind] || 1,
+      _seq: ++seq,
+    };
+    if (now < suppressUntil) {
+      queue.push(item);
+      sortQueue();
+      scheduleDrain();
+      return true;
+    }
+    if (!current) {
+      current = item;
+      notify();
+      return true;
+    }
+    // 严格更高优先级才抢占（原 current 若重要则放回队列）；同级或低级排队，不顶掉当前
+    if (item._prio > (current._prio || 1)) {
+      if ((current._prio || 1) >= 2) {
+        queue.push({ ...current });
+        sortQueue();
+      }
+      current = item;
+      notify();
+      return true;
+    }
+    queue.push(item);
+    sortQueue();
     return true;
   }
   function subscribe(fn) { subs.add(fn); return () => subs.delete(fn); }
   function onSkip(fn) { skipSubs.add(fn); return () => skipSubs.delete(fn); }
 
-  /** 跳过：收束当前过场，并让所有分层动画立即归到终态。 */
+  /** 跳过：收束当前过场，并让所有分层动画立即归到终态；抑制期结束后继续排空队列。 */
   function skip() {
     if (!current && !isSkipping()) return false;
     current = null;
@@ -62,12 +129,21 @@
       skipTimer = null;
     }, SKIP_HOLD_MS);
     notify();
+    if (queue.length) scheduleDrain();
     for (const fn of skipSubs) { try { fn(); } catch (e) {} }
     return true;
   }
   function isSkipping() { return body().classList.contains('cine-skipping'); }
   function finish() {
-    if (current) { current = null; notify(); }
+    if (current) {
+      current = null;
+      notify();
+    }
+    if (queue.length) drainNext();
+  }
+  function clearQueue() {
+    queue.length = 0;
+    if (drainTimer) { clearTimeout(drainTimer); drainTimer = null; }
   }
 
   /* 全局连点两次：只在过程播放中生效，不抢夺任何按钮/输入的手势 */
@@ -98,7 +174,8 @@
 
   FW.Cinematic = {
     isEnabled, setEnabled, publish, subscribe, onSkip,
-    skip, finish, isSkipping, current: () => current, syncBody,
-    DOUBLE_TAP_MS, DOUBLE_TAP_SLOP,
+    skip, finish, isSkipping, current: () => current,
+    queueLength: () => queue.length, clearQueue, syncBody,
+    DOUBLE_TAP_MS, DOUBLE_TAP_SLOP, SUPPRESS_MS,
   };
 })();

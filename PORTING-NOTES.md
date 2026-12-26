@@ -1,6 +1,6 @@
 # 按 AOSP 17 原码补齐记录
 
-> **指代约定（第 14 轮更正 · 第 19 轮仓名同步）**：本文所称「本仓」= `ariefenv-hash/orbital-drift`（第 19 轮仓库更名：英文仓名 `orbital-drift`；原 `frostwaste-md3e-aosp17` 由 GitHub 重定向），常用简称「航志」，亦可称「星墟 A17」/「AOSP17 版」。第 13 轮把「航志」判给 `frostwaste-md3e` 有误——该旧仓已删除（404），历次扩充所称「航志」均指本仓。
+> **指代约定（第 14 轮更正）**：本文所称「本仓」= `frostwaste-md3e-aosp17`，常用简称「航志」，亦可称「星墟 A17」/「AOSP17 版」。第 13 轮把「航志」判给 `frostwaste-md3e` 有误——该旧仓已删除（404），历次扩充所称「航志」均指本仓。
 
 基准：`android-17.0.0_r1`（tag `94b4c163`）。真源仓：`ariefenv-hash/md3e-aosp-sources`
 （`A17_SOURCES.tsv` / `aosp17/`，103 文件逐文件 sha256）。
@@ -563,85 +563,27 @@ A17 patch + 34px PlatLogo）。现改为：
 
 ---
 
-
----
-
-## 第 20 轮 · 主线过程动画（只加时序，不改情节）【远端主线 · 与上一节 T1–T6 为并行线，同名轮次各自编号】
-
-**边界**：`config.js` 章节 / verse / comm / clueReward、`INTERLUDES`、`SETTLEMENT_STELES`、`meta.js` 编年、对白 lines、解锁条件与全部数值**逐字零改动**；本轮只在「状态已变、呈现是硬切」的位置补时序层。逐文件中文行比对：16 个相关文件删除 0 行，新增仅 CSS 注释与设置页开关说明。
-
-**总线**：新增 `src/theme/cinematic.js`（`FW.Cinematic`）——默认常驻开关 `Theme.state.cinematic`（落 `frostwaste.theme.v1`）、过场发布/订阅、`motionScale` 时长倍率、`body.reduced` 联动；`theme.js` 的 `load()/set()` 与启动多时序钩子同步 `cine-off` 归位类。
-
-**连点两次跳过**：全局 `pointerdown` 捕获，320ms / 28px 内的第二次点击触发 `skip()` —— 清空当前过场、给 body 加 `cine-skipping` 420ms、抑制后续 1400ms；所有新增分层动画带 `data-cine-anim`，在 `cine-off` / `cine-skipping` / `reduced` 三种状态下统一归位到终态（装饰性环与扫光归为不可见）。单击不跳过。
-
-**接入点**：`CinematicLayer` 观察 `hud.stageTitle` / `interlude.stamp` / `nodeTransition` / `modal` 派生 gate / phase / residue / shatter / node / settle 六种 cue，标题牌文案全部取自 `CFG.STAGES` 与既有幕间短刻；`InterludeOverlay` 补入场、强调色扫过与离场；`GameModals` 对白逐行 + 选项末落定、航段交接分层、结算碑铭分层与 `clueReward` 残句逐字补全（字符串未改，仅拆字符呈现）；`CampaignFlowMap` 通关节点点亮与 edges 航行；`HubModals` 编年六卷显影；`audio.js` 换轨由硬停改为 280ms 交叉淡出。
-
-**设置**：「外观与动效 → 主线过程动画」`AospSwitch` 一项，默认开；关闭或跳过只影响时序，不改变任何流程、判定、文案与可操作性（过场层 `pointer-events:none`）。
-
-
----
-
-## 第 21 轮 · 浏览器自动化实跑后的机制校准（不改情节）
-
-**方法**：Playwright 真实浏览器打开线上同版产物，真实点击开局 / 键盘移动 / 设置页，再以可控步长（`dt=0.05`，`Ent.update` + `Effects.tick`）快进战斗帧；固定随机种子，对「默认底座 / 乱点装配 / 协同装配 / 加词条+乱点」四套装配各跑 60s，对 12 章星核各跑一场完整击杀计时。全部数据来自引擎实际运行，非静态推算。
-
-**实跑发现的三类问题（改前）**
-1. 创意点空转：60s 内 `reactions` 0–5、余波幕间 0–5、湮灭 0、破惰 0；相态三档里 `flowing/blazing` 在协同与加词条装配下 100% 不出现；15 类体式读法在实战全为 `normal`；玩家 HP 全程 100。
-2. 乱点同效：加词条后的随机装配 52 杀 ≈ 默认底座 58 杀 ≈ 协同装配 62 杀；节点以击杀数判定，普攻自动瞄准 + 敌群供给封顶把编排差异抹平。
-3. 星核不耐打：富词条装配对 12 章星核 TTK 恒在 **8.8–10.3s**，与血量（218–2448）几乎无关，单次可打出 1000+ 伤害直接击穿。
-
-**本轮只改数值与触发逻辑，章节 / 诗句 / comm / clueReward / INTERLUDES / SETTLEMENT_STELES / 编年 / 对白 / 解锁条件逐字未动**
-- `config.js`：`BALANCE` 增 `bossHitCapRatio 0.10 / bossHitCapAbs 55`；`QUALITY` 增 `synergyBonus 0.42 / mismatchPenalty 0.30`；`PLAYER.bulletDmg 9→5`；`scale.hp/rate` 曲线抬高；12 章 `bossHp` 与后期 `bossHpMul` 重新配平（卷二 345–684 → 675–1520，卷一中后段 430/620/840/1080/1360 → 600/900/1000/1200/1400）。
-- `entities.js`：星核单次受击上限（按 hpMax 比例且封顶 55），防止词条爆发一发击穿；相变热量冷却 5.5→2.6、附着 6/9→9/13；反应冷却 0.38→0.24、附着记忆 4.5→6.5s。
-- `data.js`：`modAmpBonus` 与 `modPowerMul` 收益递减封顶（堆料不再指数放大）；新增**语法协同/错配系数**——条件与效果语义呼应、算子直接呼应触发条件、逻辑门当前可满足、双元素能构成反应，四项计分，≥3 给 1.42×、≤1 给 0.70×，并在装配摘要里可读；掉落/商店在无显式约束时偏向带体式的诗律令。
-- `effects.js`：补上 `attrSummary` 早已宣称却未落地的**单框双元素自反应**（末段把第二种元素补到同一目标），让 10 种反应、5 类余波、惰性链与幕间短刻真正进入对局。
-
-**改后同种子复跑**
-- 60s 四组：反应 15–25 次 / 余波 15–25 次（改前 0–5），三态相变全部出现（`blazing` 占比 53–76%）；规则伤害 乱点 172 / 协同 5336（31× 差距，改前 151 / 5874 但节点产出被抹平）。
-- 12 章星核富词条 TTK **9.7 → 13.5s 随血量单调增长**（改前恒定 8.8–10.3s，与血量无关）；默认装配 5.8–45.2s，仍在各章节点时长内。
-- 星图 40 节点 / 39 边、编年六卷、结算残句 13 字逐字、过场开关与连点两次跳过、390/1280px 零溢出、零 pageerror / 4xx 全部不回退；门禁 tsc / integrity（12 章 43 节点）/ flow-graph / drop-in / r17 实证 20 断言全绿。
-
-**留口**：击杀数层面的差距仍受「敌群供给上限 + 节点以击杀数判定」约束（61 vs 81 杀），机制差异主要体现在规则伤害与反应链；若要让节点进度也体现编排质量，需改节点判定口径，本轮未动。湮灭与破惰依赖逆极算子 / 太曜破甲等特定构筑，属高阶链路，仍未常规触发。
-
-> **并行线说明（第 23 轮整合）**：第 20 轮在两条会话线上各有独立记录——上方「后续扩充建议书 T1–T6 执行记录」为本地扩充线，本节与下一节为远端 `orbital-drift` 主线（`11e048f` 过程动画、`cbd23c4` 机制校准）。第 22 轮已把两条线的代码合并，此处把远端两节历史记录原样补回，避免整合后丢失追溯链。
-
-
----
-
 ## 第 22 轮 · 同步 `orbital-drift` + 全 8 轨 CC0 实录重编排 + 体验深化、判定修复与文案去 AI 味（2026-12-26）
 
 1. **远端同步（`ariefenv-hash/orbital-drift @ cbd23c4`）**：合并原仓更名后的 4 个提交（`e4657e9`、`8ee89a8`、`11e048f` `FW.Cinematic` + `CinematicLayer.tsx` + 280ms 音频交叉淡出、`cbd23c4` R21 平衡参数）。
 2. **全 8 轨 CC0 1.0 真实乐器采样渲染**：新增 `scripts/cc0_sampler.c` 与 `scripts/render-cc0-bgm.py`，以 `XSXB-Band-Samples`、`VSCO-2-CE`、`VCSL` 重新编排渲染全部 8 轨（共 3.79 MB，单轨 ≤ 560 KB），实测音准与响度详见 `docs/BGM-SOURCES.md`。
 3. **判定、Boss 分段、2-2 与 6-5 修复**：收紧 `stepNodeLogic` 空挂通关漏洞；主线 Boss 血量抬升至 `2200–4400` 并新增 70% / 35% 分段换相；`entities.js` 修复负半径 `ctx.arc` 与 `2-2` 弹窗刷屏；`2-2` 实装三枚 `linger_buoy`（扩展 `CinematicCue.kind` / `BASE_MS` / `ACCENT`）、三元素零惩罚校频与 `stayGate`；`6-5` 升级 `≥1.5×` 视口星球、10 圈引力场、2 道制动环并封锁两条抢跑结算出口。
-4. **文案去 AI 味与质检闸**：完成 `config.js / game.js` 全量重点段落改写，`node_clear` 增加 `bridgeProse` 与默认折叠 `<details>`「航段目标」；新增 `scripts/verify-copy.mjs`。`src/drop-in/` 44 文件 sha256 零漂移；**本轮成果经第 23 轮整合后已推送 `main` / `gh-pages` 并部署 Pages**。
-
-
----
-
-## 第 23 轮 · 上传包核查、模板排除、谱系回灌与双重推送（2026-12-26）
-
-**包判定**：`frostwaste-md3e-aosp17.zip.txt`（去 `.txt` 后 5,761,812 B / 159 条目、无损坏项）即第 22 轮本地成果包，与远端 `orbital-drift @ cbd23c4` 比对 **121 逐字节一致 / 30 有差异 / 8 仅包内 / 0 仅远端**；不是发错版本，是「本地已完工、尚未推送」的待发布态。模板三件套（`.env.example` / `metadata.json` / `bun.lock`）与 `package.json` 的 7 个零引用依赖、`DISABLE_HMR` 均无回归；`src/drop-in/` 44 文件、`src/aosp/` 24 文件 sha256 零漂移。
-
-**排除项**：`.aistudio/artifacts/.../step_630_media_0.md`（78,269 B）与 `step_822_media_0.md`（26,428 B）为 AI Studio 工具生成路径下的两份建议书正文（后续扩充建议书、体验深化总建议书实况校订版），不属项目源码，未入库，另留档备查。
-
-**回灌项**：包内 `README.md` / `PORTING-NOTES.md` / `docs/设定汇总.md` / `docs/项目简介.md` 的当前状态行从旧仓名 `frostwaste-md3e-aosp17` 回灌到 `orbital-drift`（第 19 轮更名口径）；历史正文中的旧包名一律保留不静默改写。另把远端主线第 20 轮（过程动画）与第 21 轮（机制校准）两节历史记录补回本文，并标注两条并行线的同名轮次。
-
-**核查（先命令行后推送）**：`tsc --noEmit` / `verify-integrity.mjs`（12 章 43 节点、44 drop-in）/ `drop-in/verify.mjs` / `verify-flow-graph.mjs` / `verify-copy.mjs` / `vite build` 全绿；8 轨 CC0 Ogg 逐轨 `OggS` 有效、体积与 `docs/BGM-SOURCES.md` 声明逐值一致（合计 3.79 MiB）；`verify-r17.cjs` 20 断言全绿；真浏览器抽测：零操作 27s 仍停在 1-1（空挂通关已堵）、2-2 三枚 `linger_buoy` 就位、6-5 进场 1.5s 为 `BRAKING` 且无结算弹窗、`LANDED` 后才 `over`、`node_clear` 有 `bridgeProse` 与折叠「航段目标」、零 pageerror / 零 4xx。
-
-**交付**：`main` 与 `gh-pages` 双重推送，Pages 以 `built` 收口；线上产物按 `dist/` 逐文件 blob 核对。
+4. **文案去 AI 味与质检闸**：完成 `config.js / game.js` 全量重点段落改写，`node_clear` 增加 `bridgeProse` 与默认折叠 `<details>`「航段目标」；新增 `scripts/verify-copy.mjs`。`src/drop-in/` 44 文件 sha256 零漂移；**未推送远程仓库**。
 
 ---
 
-## 第 24 轮 · 断简页「显示不全」修复（2026-12-26）
+## 第 24 轮 · 断简页「显示不全」修复（同步远端 `bc5734d`，2026-12-26）
 
-**现场**：移动端/平板视口进「断简 → 星墟编年」，卡片网格在约 430px 处被硬裁，最后一行只露上半截，右侧出现短滚动条，下半屏整片空白。
+- 同步 `ariefenv-hash/orbital-drift @ bc5734d`：`HubModals.tsx` 新增模块级 `HubScrollArea`，内嵌态将 5 处固定限高 `max-h` `AospStretchList` 交回外层 `<main>` 统一滚动，并修复断简体式标签竖排（左 `min-w-0 break-words`、右 `shrink-0 whitespace-nowrap`）。
 
-**根因**：`NavShell.tsx:279` 的 `<main class="flex-1 min-h-0 overflow-y-auto aosp-scroll">` 已是唯一应滚动的容器，但 `HubModals.tsx` 内嵌（`embedded`）时仍沿用**弹窗态**的 5 个 `<AospStretchList className="max-h-[4xx px] pr-0.5">`，形成二级滚动 + 固定限高。720×1280 实测：main `scrollHeight == clientHeight == 1220`（外层根本不滚），内层 `430 / 1848`（可滚但被限高），最后一张卡片在 y=1890，页面 553→1280 全是空白；800×1280、390×844 同构。
+---
 
-**改法**（只改布局容器，不动任何内容、数值、真源）：
-- 模块级新增 `HubScrollArea`：`embedded` 时输出普通 `<div className="pr-0.5">`（或 `fv-scope-codex pr-0.5`），把滚动交回外层 main；非 embedded 保留原 `AospStretchList` 与全部 `max-h` 类名，AOSP EdgeEffect 内滚与拉伸语义不变。5 处逐一替换，模块级定义避免子树重挂载。
-- 顺手修断简索引卡片的体式标签：右上角 `<span>` 在窄卡片里被 flex 压成竖排（「五言」「双语碑铭」逐字换行，与第 13 轮修过的竖排编号同类）。左 span 加 `min-w-0 break-words`，标签加 `shrink-0 whitespace-nowrap`；实测标签高度统一 19px、宽度 31/51px。
+## 第 25 轮 · 行商门禁 + 安卓 M3 排版 + 实跑体验层优化（2026-12-26）
 
-**核查（先命令行后截图）**：`tsc --noEmit` / `verify-integrity.mjs` / `drop-in/verify.mjs` / `verify-flow-graph.mjs` / `verify-copy.mjs` / `vite build` 全绿；`src/drop-in/` 44 与 `src/aosp/` 24 文件 sha256 零漂移。真浏览器四档视口（720×1280 / 800×1280 / 390×844 / 1280×820）：main 均可滚（1918/1220、1829/1220、3065/703、1605/760）、内层可滚容器 0、滚到底最后一张卡片完整入视口、12 张卡片全在、10 个体式标签无超高、五个子页均无二级滚动与裁切、零横向溢出、零 pageerror / 零 4xx。截图逐张目视复核。
+1. **行商仅限航程内开放（逻辑 + 入口双门禁）**：`NavShell.tsx` 仅在 `started && !over` 时显示「行商」导航项并在非航程态安全回落 `hub`；`RuleAssembler.tsx` 独立页同步门禁并提供非死路回引导卡片；`ui.js`（`navigate` / `setTab` / `openModal` / `openAssemble`）与 `game.js`（`G.buy` / `G.refreshShop`）均补齐 `started && !over` 校验。
+2. **Step 1 · 打断链收敛**：`src/theme/cinematic.js` 升级为优先级队列（`gate/settle > phase/shatter > linger/node > residue`），同级排队不顶掉当前，`skip()` 抑制期内改为入队等待排空（不再丢弃）；`ui.js` 幕间短刻定向与全局冷却统一抬至 `3500ms`（常规 `18000ms`）；主线击坠 `reward` 改为节点内累计至 `nodeRewards` 并在 `node_clear` 内嵌领取，无尽模式增加 `16s` 弹出间隔，保持奖励数量与卡池不变。
+3. **Step 2 · 移动端密度与安卓 48dp/44px 触控**：参照 Android Material 3 Adaptive Layout（`NavigationSuiteScaffold` / Edge-to-Edge safe insets / 48dp 触控规范），`NavShell` 导航项保证 `min-h-[48px] min-w-[48px]`；`HudOverlay` 按「生存 → 目标 → 反馈」分簇，`<600px` 默认折叠五步导览、律框明细与次级相态/母题，全部可见按钮实测可点区 `≥44×44px` 且互不重叠。
+4. **Step 3 · 6-5 着陆镜头让位与环裁剪**：`APPROACH/BRAKING` 期间仅保留航时、相位与「跳过结算」，其余 HUD 按 `cubic-bezier(0.05,0.7,0.1,1)` 平滑淡出、`LANDED` 回归；`entities.js` `landing_reef` 10 圈引力场改为按 `min(view.w, view.h)` 比例间距并裁剪视口外圆环（保留 1 圈余量），`maxR` 仍 `≥1.5×` 视口。
+5. **Step 4 & Step 5 · 断简去重与嵌套滚动巡检**：`HubModals.tsx` 将共用 `clueNote` 上移至区块标题下展示一次（逐字不增删）；`RuleAssembler.tsx` 新增模块级 `AssemblerScrollArea` 移除内嵌态 `max-h-[340px]` 二级滚动，`NavShell.tsx` 星象页移除外层多余 `AospStretchList` 包裹，确保 7 个导航页仅由外层 `<main>` 统一滚动。**未推送远程仓库。**
 
-**如实说明**：`HubModals` 的非 embedded 分支（AospDialog 包裹）当前在 `src/` 内没有任何挂载点（4 处引用全部是 NavShell embedded），故只做代码保留、未做运行时验证；本轮不影响线上任何弹窗行为。
+> 第 25 轮推送前核对补正：`InterludeOverlay.tsx` 幕间卡右上角「跳过本段过场动画」按钮视觉仍为 24px 圆形，用 `before:-inset-[12px]` 透明伪元素把可点区扩至 ≥44×44px（视觉不变、不改手势语义），补齐 Step 2「全部可见按钮可点区 ≥44×44px」的最后一处漏项。
