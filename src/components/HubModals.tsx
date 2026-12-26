@@ -38,6 +38,21 @@ export interface HubModalsProps {
   embeddedSubTab?: string;
 }
 
+/* NavShell 内嵌页由外层 <main> 统一滚动；弹窗态保留 AOSP EdgeEffect 内滚。
+   内嵌时若沿用弹窗的 max-h 限高，会形成二级滚动：内容在 430px 处被截断，
+   下半屏留白，右侧出现短滚动条，即「显示不全」。模块级定义避免子树重挂载。 */
+const HubScrollArea: React.FC<{
+  embedded: boolean;
+  modalCls: string;
+  embeddedCls?: string;
+  children: React.ReactNode;
+}> = ({ embedded, modalCls, embeddedCls = 'pr-0.5', children }) =>
+  embedded ? (
+    <div className={embeddedCls}>{children}</div>
+  ) : (
+    <AospStretchList className={modalCls}>{children}</AospStretchList>
+  );
+
 const EnemyGlyphSvg: React.FC<{ shape: string; color: string; size?: number }> = ({
   shape,
   color,
@@ -451,7 +466,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
           {campaignView === 'map' ? (
             <CampaignFlowMap snapshot={snapshot} />
           ) : (
-          <AospStretchList className="max-h-[460px] pr-0.5">
+          <HubScrollArea embedded={!!embedded} modalCls="max-h-[460px] pr-0.5">
             <div className="flex flex-col gap-4">
               {(CFG.VOLUMES || []).map((vol: any) => {
                 if (vol.comingSoon) {
@@ -655,7 +670,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                 );
               })}
             </div>
-          </AospStretchList>
+          </HubScrollArea>
           )}
         </div>
       )}
@@ -684,7 +699,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
             </div>
           </AospCard>
 
-          <AospStretchList className="max-h-[420px] pr-0.5">
+          <HubScrollArea embedded={!!embedded} modalCls="max-h-[420px] pr-0.5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {Meta.TALENTS.map((t: any) => {
                 const lv = metaState?.talents?.[t.id] || 0;
@@ -722,7 +737,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                 );
               })}
             </div>
-          </AospStretchList>
+          </HubScrollArea>
         </div>
       )}
 
@@ -746,7 +761,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
             </div>
           )}
 
-          <AospStretchList className="max-h-[430px] pr-0.5">
+          <HubScrollArea embedded={!!embedded} modalCls="max-h-[430px] pr-0.5">
             {codexTab === 'lore' && (
               <div className="flex flex-col gap-3">
                 <AospCard variant="tonal" className="p-3.5">
@@ -838,11 +853,11 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                             }}
                           >
                             <div className="flex items-center justify-between gap-2 text-[11px] font-mono-code">
-                              <span style={{ color: entry.collected ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-on-surface-variant)' }}>
+                              <span className="min-w-0 break-words" style={{ color: entry.collected ? 'var(--md-sys-color-primary)' : 'var(--md-sys-color-on-surface-variant)' }}>
                                 {entry.clueFreq} · {entry.chapterTitle}
                               </span>
                               <span
-                                className="px-1.5 py-0.5 text-[10px]"
+                                className="px-1.5 py-0.5 text-[10px] shrink-0 whitespace-nowrap"
                                 style={{
                                   borderRadius: '6px',
                                   backgroundColor: 'var(--md-sys-color-surface-container)',
@@ -1313,13 +1328,13 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
                 </AospCard>
               </div>
             )}
-          </AospStretchList>
+          </HubScrollArea>
         </div>
       )}
 
       {/* SECTION 4: QUESTS & BOUNTIES */}
       {(section === 'quests' || (section === 'meta' && metaView === 'quests')) && (
-        <AospStretchList className="max-h-[450px] pr-0.5">
+        <HubScrollArea embedded={!!embedded} modalCls="max-h-[450px] pr-0.5">
           <div className="flex flex-col gap-4">
             <div>
               <div className="text-[14px] font-semibold mb-2">
@@ -1400,12 +1415,12 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
               </div>
             </div>
           </div>
-        </AospStretchList>
+        </HubScrollArea>
       )}
 
       {/* SECTION 5: INTERACTIVE PUZZLES */}
       {(section === 'puzzle' || (section === 'codex' && codexTab === 'puzzle')) && (
-        <AospStretchList className="max-h-[455px] pr-0.5 fv-scope-codex">
+        <HubScrollArea embedded={!!embedded} modalCls="max-h-[455px] pr-0.5 fv-scope-codex" embeddedCls="fv-scope-codex pr-0.5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {/* Puzzle 1 */}
             <AospCard variant={solvedMap.p1_verse ? 'tonal' : 'filled'} className="p-4 flex flex-col justify-between gap-3">
@@ -1608,7 +1623,7 @@ export const HubModals: React.FC<HubModalsProps> = ({ snapshot, section, embedde
               </AospButton>
             </AospCard>
           </div>
-        </AospStretchList>
+        </HubScrollArea>
       )}
     </div>
   );

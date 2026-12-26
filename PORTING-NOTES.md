@@ -629,3 +629,19 @@ A17 patch + 34px PlatLogo）。现改为：
 **核查（先命令行后推送）**：`tsc --noEmit` / `verify-integrity.mjs`（12 章 43 节点、44 drop-in）/ `drop-in/verify.mjs` / `verify-flow-graph.mjs` / `verify-copy.mjs` / `vite build` 全绿；8 轨 CC0 Ogg 逐轨 `OggS` 有效、体积与 `docs/BGM-SOURCES.md` 声明逐值一致（合计 3.79 MiB）；`verify-r17.cjs` 20 断言全绿；真浏览器抽测：零操作 27s 仍停在 1-1（空挂通关已堵）、2-2 三枚 `linger_buoy` 就位、6-5 进场 1.5s 为 `BRAKING` 且无结算弹窗、`LANDED` 后才 `over`、`node_clear` 有 `bridgeProse` 与折叠「航段目标」、零 pageerror / 零 4xx。
 
 **交付**：`main` 与 `gh-pages` 双重推送，Pages 以 `built` 收口；线上产物按 `dist/` 逐文件 blob 核对。
+
+---
+
+## 第 24 轮 · 断简页「显示不全」修复（2026-12-26）
+
+**现场**：移动端/平板视口进「断简 → 星墟编年」，卡片网格在约 430px 处被硬裁，最后一行只露上半截，右侧出现短滚动条，下半屏整片空白。
+
+**根因**：`NavShell.tsx:279` 的 `<main class="flex-1 min-h-0 overflow-y-auto aosp-scroll">` 已是唯一应滚动的容器，但 `HubModals.tsx` 内嵌（`embedded`）时仍沿用**弹窗态**的 5 个 `<AospStretchList className="max-h-[4xx px] pr-0.5">`，形成二级滚动 + 固定限高。720×1280 实测：main `scrollHeight == clientHeight == 1220`（外层根本不滚），内层 `430 / 1848`（可滚但被限高），最后一张卡片在 y=1890，页面 553→1280 全是空白；800×1280、390×844 同构。
+
+**改法**（只改布局容器，不动任何内容、数值、真源）：
+- 模块级新增 `HubScrollArea`：`embedded` 时输出普通 `<div className="pr-0.5">`（或 `fv-scope-codex pr-0.5`），把滚动交回外层 main；非 embedded 保留原 `AospStretchList` 与全部 `max-h` 类名，AOSP EdgeEffect 内滚与拉伸语义不变。5 处逐一替换，模块级定义避免子树重挂载。
+- 顺手修断简索引卡片的体式标签：右上角 `<span>` 在窄卡片里被 flex 压成竖排（「五言」「双语碑铭」逐字换行，与第 13 轮修过的竖排编号同类）。左 span 加 `min-w-0 break-words`，标签加 `shrink-0 whitespace-nowrap`；实测标签高度统一 19px、宽度 31/51px。
+
+**核查（先命令行后截图）**：`tsc --noEmit` / `verify-integrity.mjs` / `drop-in/verify.mjs` / `verify-flow-graph.mjs` / `verify-copy.mjs` / `vite build` 全绿；`src/drop-in/` 44 与 `src/aosp/` 24 文件 sha256 零漂移。真浏览器四档视口（720×1280 / 800×1280 / 390×844 / 1280×820）：main 均可滚（1918/1220、1829/1220、3065/703、1605/760）、内层可滚容器 0、滚到底最后一张卡片完整入视口、12 张卡片全在、10 个体式标签无超高、五个子页均无二级滚动与裁切、零横向溢出、零 pageerror / 零 4xx。截图逐张目视复核。
+
+**如实说明**：`HubModals` 的非 embedded 分支（AospDialog 包裹）当前在 `src/` 内没有任何挂载点（4 处引用全部是 NavShell embedded），故只做代码保留、未做运行时验证；本轮不影响线上任何弹窗行为。
